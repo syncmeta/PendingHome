@@ -177,7 +177,7 @@ at("C33",  87.0, 30.0, 180)
 at("C34",  91.0, 30.0, 180)
 at("U2",   88.0, 36.0, 180)     # TPS54360:VIN/EN/RT/BOOT 在上排,SW/FB/COMP/GND 在下排
 at("L1",  101.0, 36.0, 0)       # 紧接 SW(U2 8 脚到 L1 1 脚约 10mm)
-at("D2",   86.0, 43.0, 0)       # 续流,贴 SW/GND;上移 2mm 把开关环路收进 2cm²
+at("D2",   86.0, 43.0, 180)     # 阴极朝右，直接从 U2 的 SW 脚沿顶层接入
 at("C38",  92.5, 34.5, 0)       # Cboot
 at("R62",  82.0, 34.5, 0)       # RT/CLK,贴 U2 的 4 脚
 # FB / COMP / EN 那三组分压排成 2 列 3 行,**不要全叠在同一个 x 上** ——
@@ -516,6 +516,8 @@ ka.SetOutline(pts)
 board.Add(ka)
 
 out = str(HERE / "cct-main.kicad_pcb")
+board.FindFootprintByReference("D2").Reference().SetPosition(
+    VECTOR2I(FromMM(86.0), FromMM(45.85)))
 
 # 六个输出端子的位号默认落在端子体正上方,而那一块正是「CH1 / V+ CW WW」
 # 这些功能丝印的位置 —— 两者叠在一起谁都看不清(人类原话「丝印标号对不上」)。

@@ -85,6 +85,11 @@ def fits(island, x, y, margin):
     return True
 
 
+def clear_of_pads(x, y):
+    # 同网的焊盘开窗也要避让，防止回流焊时过孔吸锡。
+    return not any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in pad_keepouts)
+
+
 def spot(island, targets, margin):
     """在这个岛里找一个既放得下过孔、对面层也接得住的落点。"""
     bb = island[0].Outline(island[1]).BBox()
@@ -95,7 +100,8 @@ def spot(island, targets, margin):
     while y < y1:
         x = x0 + STEP
         while x < x1:
-            if fits(island, x, y, margin) and any(fits(t, x, y, margin) for t in targets):
+            if (fits(island, x, y, margin) and clear_of_pads(x, y)
+                    and any(fits(t, x, y, margin) for t in targets)):
                 # 越靠岛中间越稳妥 —— 用到 bbox 四边的最小距离当分数
                 s = min(x - x0, x1 - x, y - y0, y1 - y)
                 if best is None or s > best[0]:
@@ -109,6 +115,14 @@ total, stranded = 0, []
 for _pass in range(PASSES):
     board = pcbnew.LoadBoard(str(BOARD))
     _pro = (HERE / "cct-main.kicad_pro").read_bytes()
+    pad_keepouts = []
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            if pad.GetNetname() == "GND":
+                box = pad.GetBoundingBox()
+                box.Inflate(FromMM(STITCH_DRILL / 2 + 0.10))
+                pad_keepouts.append((ToMM(box.GetLeft()), ToMM(box.GetTop()),
+                                     ToMM(box.GetRight()), ToMM(box.GetBottom())))
     isl = islands(board)
     # 「主铜」= 每层最大的那一块,只用来判断谁不是孤岛。
     # ⚠️ 补过孔的落点**不能只认这一块**:本板的地是有意切成逻辑地 / 功率地两片的
@@ -131,7 +145,7 @@ for _pass in range(PASSES):
     for v in list(board.Tracks()):
         if v.Type() != pcbnew.PCB_VIA_T or v.GetNetname() != "GND":
             continue
-        if ToMM(v.GetWidth()) > STITCH_D + 0.01:      # 只动缝合过孔,不动信号过孔
+        if ToMM(v.GetWidth(pcbnew.F_Cu)) > STITCH_D + 0.01:      # 只动缝合过孔,不动信号过孔
             continue
         pt = v.GetPosition()
         if not any(o[0].Contains(pt, o[1]) for _l, _i, o, _a in isl):
@@ -271,7 +285,7 @@ for _pass in range(MERGE_PASSES):
             while y <= bb[3] and hit is None:
                 x = bb[0]
                 while x <= bb[2]:
-                    if (_fits_poly(sps, x, y, MARGIN)
+                    if (_fits_poly(sps, x, y, MARGIN) and clear_of_pads(x / IU, y / IU)
                             and any(_fits_poly(t, x, y, MARGIN) for t in targets)):
                         hit = (x / IU, y / IU)
                         break
