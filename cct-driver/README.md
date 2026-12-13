@@ -4,6 +4,8 @@
 
 > **工程验证中，暂缓下单。** 支路故障分断时间和 MOS 击穿后的负载断电仍需解决。见[下单清单](hardware/order-checklist.md)。
 
+正式板固件采用[六路错峰与 66% 初值](docs/power-validation.md)。[单路高边保护验证板](hardware/protection-lab/README.md)是独立试验工程，未并入主板。
+
 | 目录 | 内容 |
 |---|---|
 | `hardware/` | KiCad 工程、生产文件（Gerber / BOM / 坐标）、亚克力外壳切割图、各版改板脚本 |
