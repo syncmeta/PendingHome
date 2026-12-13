@@ -1,0 +1,28 @@
+Reference,Value,Footprint
+U1,TPS26630RGER,Package_DFN_QFN:Texas_RGE0024H_VQFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm_ThermalVias
+U2,SN74LVC1G97DCKR,Package_TO_SOT_SMD:SOT-363_SC-70-6
+Q1,MMBT3904,Package_TO_SOT_SMD:SOT-23
+J1,24V IN,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+J2,LOAD,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+J3,CONTROL,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+D1,SMBJ26A,Diode_SMD:D_SMB
+D2,SS36,Diode_SMD:D_SMA
+C1,1u 50V X7R,Capacitor_SMD:C_1206_3216Metric
+C2,1u 50V X7R,Capacitor_SMD:C_1206_3216Metric
+C3,100n 50V X7R,Capacitor_SMD:C_0603_1608Metric
+C4,22n X7R,Capacitor_SMD:C_0603_1608Metric
+R1,4k99 1%,Resistor_SMD:R_0603_1608Metric
+R2,150k 1%,Resistor_SMD:R_0603_1608Metric
+R3,10k 1%,Resistor_SMD:R_0603_1608Metric
+R4,47k 1%,Resistor_SMD:R_0603_1608Metric
+R5,10k,Resistor_SMD:R_0603_1608Metric
+R6,1k,Resistor_SMD:R_0603_1608Metric
+R7,47k 1%,Resistor_SMD:R_0603_1608Metric
+R8,10k,Resistor_SMD:R_0603_1608Metric
+R9,10k,Resistor_SMD:R_0603_1608Metric
+C5,2u2 16V X7R,Capacitor_SMD:C_0805_2012Metric
+C6,100n X7R,Capacitor_SMD:C_0603_1608Metric
+H1,M3,MountingHole:MountingHole_3.2mm_M3
+H2,M3,MountingHole:MountingHole_3.2mm_M3
+H3,M3,MountingHole:MountingHole_3.2mm_M3
+H4,M3,MountingHole:MountingHole_3.2mm_M3

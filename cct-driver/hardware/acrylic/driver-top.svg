@@ -1,10 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="155mm" viewBox="0 0 120 155">
+<svg xmlns="http://www.w3.org/2000/svg" width="140mm" height="174mm" viewBox="0 0 140 174">
 <g fill="none" stroke="#FF0000" stroke-width="0.1">
-<rect x="0.01" y="0.01" width="119.98" height="154.98" rx="3" ry="3"/>
-<circle cx="111" cy="84" r="1.6"/>
-<circle cx="9" cy="70" r="1.6"/>
-<circle cx="111" cy="17" r="1.6"/>
-<circle cx="9" cy="35" r="1.6"/>
-<rect x="6" y="135" width="106" height="13" rx="2" ry="2"/>
+<rect x="0.01" y="0.01" width="139.98" height="173.98" rx="3" ry="3"/>
+<circle cx="9.0" cy="41.0" r="1.6"/>
+<circle cx="131.0" cy="17.0" r="1.6"/>
+<circle cx="66.0" cy="10.0" r="1.6"/>
+<circle cx="9.0" cy="76.0" r="1.6"/>
+<circle cx="131.0" cy="71.0" r="1.6"/>
+<rect x="8" y="140" width="99" height="21" rx="3" ry="3"/>
+<rect x="114" y="140" width="20" height="21" rx="3" ry="3"/>
 </g>
 </svg>

@@ -71,7 +71,7 @@ W_BUS = 4.0
 W_VOUT = 2.6      # 底层竖带。列内五条车道排完之后能给到的最大宽度
 W_VOUT_F = 2.5
 W_DRAIN = 1.2
-W_PROT = 3.0
+W_PROT = 4.4  # F1 两侧主电流路径，与地缝合网格保持间距
 W_PWR1 = 1.0
 W_SIG = 0.25
 W_KELVIN = 0.3
@@ -327,6 +327,9 @@ def _clean(pts, layer, width, netname, clr):
             if len(o) == 8:                       # 焊盘
                 px0, py0, px1, py1, pnet, thru, onf, onb = o
                 if pnet == netname:
+                    # 同网可走线，但换层孔不能钻入贴片焊盘。钻孔边缘留至少 0.1 mm。
+                    if layer is None and not thru and _hit(_box(*a, *a, VIA_DRILL + 0.20), o[:4], 0):
+                        return False
                     continue
                 if not (thru or (onf and layer in (F, None))
                         or (onb and layer in (B, None))):
@@ -406,7 +409,7 @@ BOARD_W, BOARD_H = 130.0, 164.0
 GW, GH = int(BOARD_W / GRID_MM), int(BOARD_H / GRID_MM)
 
 
-def _rasterize(netname, inflate, grid=None, win=None):
+def _rasterize(netname, inflate, grid=None, win=None, for_via=False):
     """把别的网络的铜栅格化成两层障碍图。返回 (blockedF, blockedB) 两个 set。
 
     grid 给了就按那个步长(默认 GRID_MM=0.25);win=(x0,y0,x1,y1) 给了就只涂窗口内 ——
@@ -420,7 +423,7 @@ def _rasterize(netname, inflate, grid=None, win=None):
         wi0, wj0 = int(win[0] / grid), int(win[1] / grid)
         wi1, wj1 = int(win[2] / grid) + 1, int(win[3] / grid) + 1
 
-    def mark(x0, y0, x1, y1, dst):
+    def mark(x0, y0, x1, y1, dst, inflate=inflate):
         # ⚠️ 逐格**按格点到矩形的真实距离**判,不要拿包围盒粗暴地涂 ——
         # 粗暴涂会多堵掉最多两格(0.5mm),而 Type-C 那排脚的缝隙本来就只有 0.35mm,
         # 一多堵就再也搜不出路来(v1 是拿 0.20mm 细线从连接器身子底下钻上去的)。
@@ -441,6 +444,8 @@ def _rasterize(netname, inflate, grid=None, win=None):
 
     for (px0, py0, px1, py1, pnet, thru, onf, onb) in PADBOX:
         if pnet == netname:
+            if for_via and not thru:
+                mark(px0, py0, px1, py1, bf, VIA_DRILL / 2 + 0.10)
             continue
         if thru or onf:
             mark(px0, py0, px1, py1, bf)
@@ -486,7 +491,7 @@ def maze(netname, a, b, width=W_SIG, clr=None, via_cost=14, turn_cost=2,
     bl = _rasterize(netname, inflate, grid, win)
     # 过孔比走线粗(⌀0.6),换层的那个格子要按**过孔**的尺寸另查一遍 ——
     # 用走线的余量去判过孔,过孔就会贴到隔壁焊盘上(实测栽过)。
-    blv = _rasterize(netname, VIA_D / 2 + clr, grid, win)
+    blv = _rasterize(netname, VIA_D / 2 + clr, grid, win, for_via=True)
     # 已有孔周围 0.8mm 内不许再换层(钻孔之间要留得开)。先算成格子集合,
     # 否则每搜一个节点都要跟几百个孔比一遍 —— 实测慢到 2 分半。
     near_via_cells = set()
@@ -832,12 +837,13 @@ for (n, Fz, Jz, Qc, Qw, Rgc, Rgw, Rpc, Rpw, Dfc, Dfw, Dtc, Dtw,
         drop(dx, f_d[1] + 1.8, D, W_DRAIN, frm=(dx, f_d[1]))
         tab = P(Q, D)
         term_d = P(Jz, D)
-        path([(dx, f_d[1] + 1.8), (dx, tab[1] + 4.0), (term_d[0], 137.5), term_d],
+        # 漏极在焊盘下方换层，三个孔沿底层干线错开，避开贴片开窗和相邻的 V+。
+        exits = [tab[1] + k for k in (3.85, 4.75, 5.65)]
+        path([(dx, f_d[1] + 1.8), (dx, exits[-1]), (term_d[0], 139.0), term_d],
              B, W_DRAIN, D)
-        # 散热片本体接到底层这条干线上:3 颗过孔**沿着干线**打(不是横着排),
-        # 横着排会把过孔打到隔壁 CHn_VOUT 的底层竖带上去。
-        for k in (-1.8, 0.6, 2.6):
-            via(dx, tab[1] + k, D)
+        path([(dx, tab[1]), (dx, exits[-1])], F, 1.6, D)
+        for y in exits:
+            via(dx, y, D)
 
         # 栅极信号:驱动器 → 脊椎底层车道 → 栅阻(顶层脚就在车道正下方)
         gx = cx + (LANE_GATE_CW if sgn < 0 else LANE_GATE_WW)
@@ -883,7 +889,7 @@ for q in ("Q1", "Q2"):
     s = P(q, "V24_PROT")
     seg(s[0], s[1], s[0], 110.6, F, 2.0, "V24_PROT")
 rs_hi = P("RS1", "V24_PROT")
-seg(rs_hi[0], 74.5, rs_hi[0], rs_hi[1], F, 2.5, "V24_PROT")
+seg(rs_hi[0], 74.5, rs_hi[0], rs_hi[1], F, 3.5, "V24_PROT")
 ptc = P("PTC1", "V24_PROT")
 path([(ptc[0], 74.5), (128.8, 72.0), (128.8, ptc[1]), ptc], F, W_PWR1, "V24_PROT")
 
@@ -968,7 +974,7 @@ for (n, *_r) in CH_PARTS:
         via(cx + 5.0, yy, "GND", STITCH_D, STITCH_DRILL)
 
 # 地平面缝合:顶层与底层的地覆铜之间必须有过孔,否则顶层那几片在电气上是浮的
-# (DRC 会报一堆「覆铜与覆铜未连接」)。按 8mm 网格扫一遍,只在两层都空着的地方打。
+# (DRC 会报一堆「覆铜与覆铜未连接」)。按 5mm 网格扫一遍,只在两层都空着的地方打。
 print("[地] 逻辑地 / 功率地两片,只在 RS1 旁边那一段颈上汇合", flush=True)
 
 # ============================================================================
@@ -1227,7 +1233,6 @@ J2_PAIRS = [
     # (网络, 线宽, [(焊盘号, 竖到, 过孔x, 过孔y)], 底层横道 y)
     ("USB_VBUS", 0.3, [("B4A9", 10.2, 49.30, 10.90), ("A4B9", 10.2, 54.70, 10.90)], None),
     ("USB_DP",   0.2, [("B6", 11.0, 50.90, 12.20), ("A6", 11.0, 52.60, 12.20)], None),
-    ("USB_DM",   0.2, [("A7", 11.0, 51.90, 13.60), ("B7", 11.0, 53.90, 13.60)], None),
 ]
 for _net, _w, _pins, _ in J2_PAIRS:
     _vs = []
@@ -1237,14 +1242,21 @@ for _net, _w, _pins, _ in J2_PAIRS:
         via(_vx, _vy, _net)
         _vs.append((_vx, _vy))
     seg(_vs[0][0], _vs[0][1], _vs[1][0], _vs[1][1], B, _w, _net)
-print("[USB-C] J2 的 D+/D−/VBUS 三对 A/B 触点已并联(翻转插也能用)", flush=True)
 
 corridor("USB_VBUS", (54.70, 10.90), P("D4", "USB_VBUS"), width=0.6,
          ys=[33.0, 34.0, 35.0, 32.0, 31.0, 36.5, 38.0, 39.5, 41.0, 43.0, 44.5], ea=2.6, eb=-2.6)
-corridor("USB_DM", (53.90, 13.60), P("U5", "USB_DM"),
-         xs=[49.9, 51.2, 52.4, 45.0], ea=3.5, eb=1.6)
-corridor("USB_DP", (52.60, 12.20), P("U5", "USB_DP"),
-         xs=[46.6, 45.4, 44.2, 52.8, 54.0], ea=3.5, eb=1.6)
+# D− 在顶层并起两面触点，D+ 从下层穿过。两条线在 U5 外侧一起回到顶层。
+path([PADALL[("J2", "A7")], (51.75, 13.6), (53.9, 13.6)], F, 0.2, "USB_DM")
+path([PADALL[("J2", "B7")], (52.75, 11.0), (53.9, 12.15), (53.9, 13.6)], F, 0.2, "USB_DM")
+via(53.9, 13.6, "USB_DM")
+for _net, _start, _exit in (("USB_DM", (53.9, 13.6), (53.9, 22.47)),
+                            ("USB_DP", (52.6, 12.2), (52.75, 22.25))):
+    path([_start, (_exit[0], _start[1] + _exit[0] - _start[0]), _exit], B, 0.2, _net)
+    via(*_exit, _net)
+    path([_exit, P("U5", _net)], F, 0.2, _net)
+
+print("[USB-C] J2 的 D+/D−/VBUS 三对 A/B 触点已并联", flush=True)
+
 # OE_CTRL:MCU 右侧脚 → 驱动区的 /OE 电平转换。它要绕过 U4 底下那 12 根 PWM 的底层竖道
 # (x 8.9–25.6),所以先往右出到 x≈30 再下来。这条是失效安全链的输入,不能不通。
 corridor("OE_CTRL", P("U4", "OE_CTRL"), P("R14", "OE_CTRL"),
@@ -1257,6 +1269,11 @@ corridor("V5_SYS", P("C41", "V5_SYS"), P("J10", "V5_SYS"), width=0.5,
 # ---- 低压电源干线(链式串起来,不是星形)----
 for w, chain in ((W_PWR1, ["PTC1", "C35", "C32", "C33", "C34", "U2", "R66"]),):
     for a, b in zip(chain, chain[1:]):
+        if a == "C33" and b == "C34":
+            # 走下沿，C34 上方留给 GND 过孔。
+            path([P(a, "V24_LOGIC"), (88.52, 31.31), (91.7, 31.31), P(b, "V24_LOGIC")],
+                 F, w, "V24_LOGIC")
+            continue
         later("V24_LOGIC", a, b, width=w, layers=FB)
 for a, b in zip(["L1", "C36", "C37", "R63", "D3"], ["C36", "C37", "R63", "D3", "D3"]):
     if a != b:
@@ -1281,9 +1298,12 @@ for a, b in zip(["U4", "C10", "C11", "R4", "R5", "U5", "C13"],
 # ---- buck 自己那一圈 ----
 later("BOOT", "U2", "C38", layers=FB)
 later("RT_CLK", "U2", "R62", layers=FB)
-later("SW_NODE", "U2", "D2", width=W_PWR1, layers=FB)
-later("SW_NODE", "U2", "L1", width=W_PWR1, layers=FB)
-later("SW_NODE", "C38", "L1", layers=FB)
+# 开关节点保持在顶层。D2 阴极朝向 U2，阳极旁另打接地孔。
+sw = P("U2", "SW_NODE")
+path([sw, (89.9, 41.46), P("D2", "SW_NODE")], F, W_PWR1, "SW_NODE")
+path([sw, (93.55, 38.77), (95.55, 36.77)], F, W_PWR1, "SW_NODE")
+path([P("C38", "SW_NODE"), (95.55, 34.5)], F, 0.4, "SW_NODE")
+via(83.64, 44.8, "GND", 0.6, 0.3)
 later("FB_5V", "R63", "R64", layers=FB)
 # FB / COMP / EN 分压回 U2:U2 两排脚只隔 1.27mm,顶层横过去必压隔壁脚,
 # 所以都从脚正下方/正上方竖出来一小截换到底层,横过去再竖回去。
@@ -1318,7 +1338,12 @@ path([P("J2", "CC2"), (50.25, 12.7), (45.75, 12.7), P("R10", "CC2")], F, 0.2, "C
 # (已由前面的 corridor 接管)
 later("DTR", "U5", "R11", layers=FB)
 later("RTS", "U5", "R12", layers=FB)
-later("RTS_B", "R11", "Q4", layers=FB)
+# 从两只焊盘之间引出，避开 R11 上的焊膏。
+path([P("R11", "RTS_B"), (50.11, 46.5)], F, W_SIG, "RTS_B")
+via(50.11, 46.5, "RTS_B", 0.5)
+path([(50.11, 46.5), (48.15, 46.5)], B, W_SIG, "RTS_B")
+via(48.15, 46.5, "RTS_B")
+path([(48.15, 46.5), P("Q4", "RTS_B")], F, W_SIG, "RTS_B")
 later("DTR_B", "R12", "Q5", layers=FB)
 # 两条发射极线:Q4.E 要够到 RTS(R12 那边)、Q5.E 要够到 DTR(R11 那边) —— 两条互相交叉,
 # 所以给两层,让 maze 自己挑一条走底层。
@@ -1450,7 +1475,10 @@ via(40.30, 16.9, "V3P3")
 path([(40.30, 16.9), (44.25, 16.9)], B, 0.3, "V3P3")
 via(44.25, 16.9, "V3P3")
 seg(44.25, 16.9, 44.25, 18.0, F, 0.3, "V3P3")
-path([P("C13", "V3P3"), (44.25, 16.0), (_u5_hi[0], 16.0), _u5_hi], F, 0.3, "V3P3")
+# DTR 从 U5 左侧穿过，在底层延伸 R61 的供电线，再从 U5 电源脚外侧上来。
+path([(44.25, 16.9), (_u5_hi[0], 16.9)], B, 0.3, "V3P3")
+via(_u5_hi[0], 16.9, "V3P3")
+path([(_u5_hi[0], 16.9), _u5_hi], F, 0.3, "V3P3")
 # ⚠️ **U5 下排那只 VCC 脚(pad4)故意留给 chain() 去试,试不通就记账。**
 # 手工找过四条路,四条都被别的网络占死了,而占路的每一条都是必须的:
 #   · 封装肚子里(两排脚之间那 4mm 顶层)—— DTR 和 RTS 从上排下来,正好走这儿
@@ -1463,7 +1491,7 @@ path([PADALL[("U3", "4")], PADALL[("U3", "2")]], F, 0.6, "V3P3")
 
 # 这几个网络的焊盘散在全板,而覆铜够不到它们中的一部分 —— 逐个串起来收尾。
 for _n, _w in (("V3P3", 0.3), ("V5_SYS", 0.3), ("V5_BUCK", 0.5), ("USB_VBUS", 0.3),
-               ("USB_DP", 0.2), ("USB_DM", 0.2), ("COMP", W_SIG), ("CC2", 0.2),
+               ("COMP", W_SIG), ("CC2", 0.2),
                ("EN", W_SIG), ("PMOS_GATE", 0.4), ("CH1_WW_GR", W_SIG),
                ("CH1_WW_D", 0.8), ("V24_BUS", 1.0), ("V24_PROT", 1.0)):
     chain(_n, _w)
@@ -1495,6 +1523,17 @@ for _n, _a, _b, _w in UNROUTED:
 #     那几小块铜(C10/C11/C12 脚下那一片)永远缝不到,DRC 就报「地岛不连通」。
 # ⚠️ 这里只能查 PADXY(开头快照下来的纯 float),不能再 board.GetFootprints() ——
 # 前面做过 board.Remove(),之后拿到的 SWIG 代理全是废的。
+# 电解负极及 TVS 的地岛在 V24_PROT 区内，沿焊盘短边引出后就近换层。
+for ref, x, y, w in [
+    ("C1", 111.02, 103.35, 1.0), ("C2", 124.42, 103.35, 1.0),
+    ("C3", 111.02, 92.25, 1.0), ("C4", 124.42, 92.25, 1.0),
+    ("C5", 111.02, 81.15, 1.0), ("D1", 124.8, 79.74, 1.2),
+    ("TP2", 127.8, 76.5, 0.5), ("C34", 90.3, 29.1, 0.3),
+    ("SW1", 25.55, 32.35, 0.3),
+]:
+    path([P(ref, "GND"), (x, y)], F, w, "GND")
+    via(x, y, "GND", 0.5 if ref in ("C34", "SW1") else 0.6)
+
 _cap_via = 0
 for (_r, _net), (_px, _py) in sorted(PADXY.items()):
     if _net != "GND" or not _r.startswith("C"):
@@ -1527,7 +1566,7 @@ for (_ax, _ay, _bx, _by) in GND_STITCH_AREAS:
             _gx += 5.0
         _gy += 5.0
 print(f"[地] 逻辑地 / 功率地两片,只在 RS1 旁边那一段颈上汇合;"
-      f"两层之间按 8mm 网格缝了 {_stitch_gnd} 颗过孔")
+      f"两层之间按 5mm 网格缝了 {_stitch_gnd} 颗过孔")
 
 # 覆铜填充不在本进程里做 —— pcbnew 的 ZONE_FILLER 在无头环境里跑多块覆铜会直接崩掉
 # (进程无声退出,连回溯都没有)。改用命令行的 `kicad-cli pcb drc --refill-zones

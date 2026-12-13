@@ -1,0 +1,1 @@
+(sym_lib_table (version 7) (lib (name "Guard")(type "KiCad")(uri "${KIPRJMOD}/guard.kicad_sym")(options "")(descr "Branch guard bench symbols")))

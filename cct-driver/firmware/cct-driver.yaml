@@ -19,28 +19,27 @@ substitutions:
   # 每通道 PWM 的静态占空比上限(设计文档 §3:"按实测灯带电流设置每条最大输出
   # 比例,使总配置上限 ≤12A")。
   #
-  # ⚠️ 68.5% 是"六条灯带完全相同"的**假设初值,不是实测值**:
-  #      六条 5m 灯带理论满载 6 × 2.92A = 17.52A;12 / 17.52 = 0.6849。
-  #    验板时必须按每条灯带的**实测满载电流**重新分配这六个数 —— 只要满足
-  #      Σ(chN_max_power × 该条实测满载电流) ≤ 12A
-  #    即可,六条不必都是 68.5%。别把 68.5% 当成量出来的结论。
-  #    constant_brightness: true 已保证同一通道 CW+WW 合计 duty ≤100%,
-  #    所以一个通道只用一个上限,不用再乘 2。
-  #
+  # 六条同型灯带的试验初值。6 × 2.92A × 0.66 ≈ 11.56A，给测量和量化留余量。
+  # 逐路测量后还需校准。混色时每路 CW + WW 的总占空比也受这个值约束。
+  # 超过 66% 时重新评估错峰效果。详见 docs/power-validation.md。
   # ⚠️ 这里出现 max_power 还有第二个作用:ESPHome 2026.5 起把 FloatOutput 的
   #    runtime power scaling 做成按需编译 —— components/output/__init__.py 只有在
   #    某个 output 写了 min_power / max_power / zero_means_zero 时才 add_define
   #    USE_OUTPUT_FLOAT_POWER_SCALING;否则 set_max_power() 退化成一个带
   #    static_assert 的模板桩,下面动态限流的 lambda 会直接编译失败。
   #    删掉这些项之前先确认动态限流也一起删掉了。
-  ch1_max_power: "68.5%"
-  ch2_max_power: "68.5%"
-  ch3_max_power: "68.5%"
-  ch4_max_power: "68.5%"
-  ch5_max_power: "68.5%"
-  ch6_max_power: "68.5%"
+  ch1_max_power: "66%"
+  ch2_max_power: "66%"
+  ch3_max_power: "66%"
+  ch4_max_power: "66%"
+  ch5_max_power: "66%"
+  ch6_max_power: "66%"
 
 esphome:
+  includes:
+    - <driver/ledc.h>
+    - <hal/ledc_ll.h>
+    - cct_pwm.h
   name: ${device_name}
   friendly_name: ${friendly_name}
   on_boot:
@@ -52,21 +51,45 @@ esphome:
         - lambda: |-
             // 记下 YAML 里 12 路的静态 max_power。动态限流写回的是
             // 「静态上限 × power_scale」,如果不先记住静态上限,第一次
-            // set_max_power(power_scale) 就会把 68.5% 的静态封顶抬回 100%。
+            // set_max_power(power_scale) 就会把 66% 的静态封顶抬回 100%。
             // 此处 priority -100,所有 output 的 setup 已跑完,读到的就是 YAML 值。
-            output::FloatOutput *outs[12] = {
+            ledc::LEDCOutput *outs[12] = {
               id(pwm_ch1_cw), id(pwm_ch1_ww), id(pwm_ch2_cw), id(pwm_ch2_ww),
               id(pwm_ch3_cw), id(pwm_ch3_ww), id(pwm_ch4_cw), id(pwm_ch4_ww),
               id(pwm_ch5_cw), id(pwm_ch5_ww), id(pwm_ch6_cw), id(pwm_ch6_ww)};
-            for (int k = 0; k < 12; k++)
+            // 每组三对通道共用一个计数器。两组间不假设硬件同步。
+            bool ready = true;
+            for (int k = 0; k < 12; k++) {
+              auto bank = k < 6 ? LEDC_HIGH_SPEED_MODE : LEDC_LOW_SPEED_MODE;
+              auto channel = static_cast<ledc_channel_t>(k % 6);
+              // 频率相同仍可能发生位深回退。先读原通道的计数器，再绑定。
+              const auto timer = static_cast<ledc_timer_t>((k % 6) / 2);
+              uint32_t bits = 0;
+              if (!outs[k]->is_failed() && !outs[k]->status_has_error())
+                ledc_ll_get_duty_resolution(LEDC_LL_GET_HW(), bank, timer, &bits);
+              if (bits != 12 ||
+                  ledc_bind_channel_timer(bank, channel, LEDC_TIMER_0) != ESP_OK ||
+                  ledc_get_freq(bank, LEDC_TIMER_0) != 19531) {
+                ESP_LOGE("pwm", "LEDC 输出 %d 初始化失败，保持禁止输出", k);
+                ready = false;
+              }
               id(static_max_power)[k] = outs[k]->get_max_power();
+            }
+            id(pwm_ready) = ready;
             // 告警实体给出确定的初始状态,不要让 HA 看到 unknown。
             id(warn_over_current).publish_state(false);
             id(limiting_active).publish_state(false);
             id(fault_ina).publish_state(false);
             id(power_scale_pct).publish_state(100.0f);
-        - logger.log: "PWM 已初始化,使能 HCT245 输出"
-        - switch.turn_on: hct245_enable
+            if (ready)
+              ESP_LOGI("pwm", "PWM 已初始化，等待 INA237 首次有效采样");
+  # 2026.7.4 的 INA2XX 在第 5 个 loop 发布功率，第 8 个才更新通信状态。
+  # 留足四次循环，避免刚好在采样中途把上轮的正常状态配给本轮的零值。
+  on_loop:
+    then:
+      - lambda: |-
+          if (id(ina_settle_loops) > 0)
+            --id(ina_settle_loops);
 
 esp32:
   board: esp32dev
@@ -95,53 +118,55 @@ captive_portal:
 # ---------------------------------------------------------------------------
 # HCT245 输出使能
 # ---------------------------------------------------------------------------
-# 硬件:GPIO15 → 10k → MMBT3904 基极(另有 100k 下拉);集电极 → /OE;
-#       /OE 另有 10k 上拉到 5V_SYS。
-# GPIO15 高 → NPN 导通 → /OE 拉低 → 12 路输出使能。
-# 未上电/复位/崩溃时 GPIO15 为高阻,100k 下拉关断 NPN,/OE 被拉高 → 输出高阻,
-# 灯带自动熄灭。这是硬件失效安全,不依赖固件执行任何代码。
+# R14 10k 串入 Q6 基极，R15 4.7k 下拉。GPIO15 高时才允许 HCT245 驱动。
+# 先检查采样状态再写 GPIO，避免故障时 HA 重开开关产生短脉冲。
 switch:
   - platform: gpio
-    id: hct245_enable
-    name: "输出使能"
-    # GPIO15 是 strapping 脚,经 10k(R14)+ 4.7k(R15)到地构成下拉。
-    # ⚠️ R15 原为 100k,那样是不成立的:GPIO15 自带 45k 内部上拉(ESP32 数据手册
-    # strapping 默认表 / IO_MUX 的 At Reset 列均标 wpu),45k+10k 对 100k 分压后
-    # 基极约 2.1V,Q6 反而饱和 —— 复位期间 245 是使能的,每次上电会闪灯,
-    # 「崩溃自动关灯」这条硬件失效安全根本不成立。2026-08-18 换成 4.7k 后
-    # 开路分压降到约 0.26V,低于 Vbe 门槛,Q6 确实关断,上面那句才成立。
-    # 启动时读低,效果仅为关闭 ROM 引导日志输出,对 ESPHome 日志与下载模式无影响。
+    id: hct245_pin
+    internal: true
     pin:
       number: GPIO15
       ignore_strapping_warning: true
     restore_mode: ALWAYS_OFF
+
+  - platform: template
+    id: hct245_enable
+    name: "输出使能"
     entity_category: diagnostic
-    # INA237 失效锁存后,人在 HA 里把这个开关重新打开也要被立刻关回去。
-    # 旧代码的判据是 ina_fault_count == 5:重新打开时计数已经是 6、7……,
-    # 永远不再命中,输出就被永久放行了。
-    on_turn_on:
+    restore_mode: DISABLED
+    lambda: 'return id(hct245_pin).state;'
+    turn_on_action:
       - if:
           condition:
-            lambda: 'return id(ina_fault_latched);'
+            lambda: 'return id(pwm_ready) && id(ina_ready) && !id(ina_fault_latched);'
           then:
+            - switch.turn_on: hct245_pin
+          else:
             - logger.log:
                 level: ERROR
-                format: "电流监测仍无有效读数,拒绝使能输出"
-            - switch.turn_off: hct245_enable
+                format: "PWM 或电流监测未就绪，拒绝使能输出"
+            - switch.template.publish:
+                id: hct245_enable
+                state: OFF
+    turn_off_action:
+      - lambda: 'id(boot_enable_pending) = false;'
+      - switch.turn_off: hct245_pin
 
 # ---------------------------------------------------------------------------
 # 12 路 PWM
 # ---------------------------------------------------------------------------
-# 每对 CW/WW 相位错开 180°,降低总线纹波峰值(改善量需在样机上以总线电流波形验证)。
+# 每组相隔 120°。固定冷白上升沿，暖白在该沿之前结束。不要运行时改频率。
 output:
   - platform: ledc
     id: pwm_ch1_cw
+    channel: 0
     pin: GPIO4
     frequency: ${pwm_frequency}
     phase_angle: 0deg
     max_power: ${ch1_max_power}
   - platform: ledc
     id: pwm_ch1_ww
+    channel: 1
     # GPIO5 是 strapping 脚(SDIO 时序选择)。此处安全:它只驱动 74HCT245 的
     # CMOS 输入(高阻),不构成任何外部上拉/下拉,启动时保持内部上拉的默认态。
     # 引脚已全部用满,无非 strapping 脚可替换。
@@ -149,56 +174,64 @@ output:
       number: GPIO5
       ignore_strapping_warning: true
     frequency: ${pwm_frequency}
-    phase_angle: 180deg
+    phase_angle: 0deg
     max_power: ${ch1_max_power}
 
   - platform: ledc
     id: pwm_ch2_cw
+    channel: 2
     pin: GPIO13
     frequency: ${pwm_frequency}
-    phase_angle: 0deg
+    phase_angle: 120deg
     max_power: ${ch2_max_power}
   - platform: ledc
     id: pwm_ch2_ww
+    channel: 3
     pin: GPIO14
     frequency: ${pwm_frequency}
-    phase_angle: 180deg
+    phase_angle: 120deg
     max_power: ${ch2_max_power}
 
   - platform: ledc
     id: pwm_ch3_cw
+    channel: 4
     pin: GPIO16
     frequency: ${pwm_frequency}
-    phase_angle: 0deg
+    phase_angle: 240deg
     max_power: ${ch3_max_power}
   - platform: ledc
     id: pwm_ch3_ww
+    channel: 5
     pin: GPIO17
     frequency: ${pwm_frequency}
-    phase_angle: 180deg
+    phase_angle: 240deg
     max_power: ${ch3_max_power}
 
   - platform: ledc
     id: pwm_ch4_cw
+    channel: 8
     pin: GPIO18
     frequency: ${pwm_frequency}
-    phase_angle: 0deg
+    phase_angle: 60deg
     max_power: ${ch4_max_power}
   - platform: ledc
     id: pwm_ch4_ww
+    channel: 9
     pin: GPIO19
     frequency: ${pwm_frequency}
-    phase_angle: 180deg
+    phase_angle: 60deg
     max_power: ${ch4_max_power}
 
   - platform: ledc
     id: pwm_ch5_cw
+    channel: 10
     pin: GPIO21
     frequency: ${pwm_frequency}
-    phase_angle: 0deg
+    phase_angle: 180deg
     max_power: ${ch5_max_power}
   - platform: ledc
     id: pwm_ch5_ww
+    channel: 11
     pin: GPIO22
     frequency: ${pwm_frequency}
     phase_angle: 180deg
@@ -206,16 +239,49 @@ output:
 
   - platform: ledc
     id: pwm_ch6_cw
+    channel: 12
     pin: GPIO23
     frequency: ${pwm_frequency}
-    phase_angle: 0deg
+    phase_angle: 300deg
     max_power: ${ch6_max_power}
   - platform: ledc
     id: pwm_ch6_ww
+    channel: 13
     pin: GPIO25
     frequency: ${pwm_frequency}
-    phase_angle: 180deg
+    phase_angle: 300deg
     max_power: ${ch6_max_power}
+
+  - platform: template
+    id: timed_ch1_ww
+    type: float
+    write_action:
+      - lambda: 'cct::write_warm(id(pwm_ch1_ww), 0, state);'
+  - platform: template
+    id: timed_ch2_ww
+    type: float
+    write_action:
+      - lambda: 'cct::write_warm(id(pwm_ch2_ww), 1365, state);'
+  - platform: template
+    id: timed_ch3_ww
+    type: float
+    write_action:
+      - lambda: 'cct::write_warm(id(pwm_ch3_ww), 2730, state);'
+  - platform: template
+    id: timed_ch4_ww
+    type: float
+    write_action:
+      - lambda: 'cct::write_warm(id(pwm_ch4_ww), 682, state);'
+  - platform: template
+    id: timed_ch5_ww
+    type: float
+    write_action:
+      - lambda: 'cct::write_warm(id(pwm_ch5_ww), 2047, state);'
+  - platform: template
+    id: timed_ch6_ww
+    type: float
+    write_action:
+      - lambda: 'cct::write_warm(id(pwm_ch6_ww), 3412, state);'
 
 # ---------------------------------------------------------------------------
 # 6 个 CCT 灯实体
@@ -234,7 +300,7 @@ light:
     id: light_ch1
     name: "通道 1"
     cold_white: pwm_ch1_cw
-    warm_white: pwm_ch1_ww
+    warm_white: timed_ch1_ww
     cold_white_color_temperature: 6500 K
     warm_white_color_temperature: 2700 K
     constant_brightness: true
@@ -246,7 +312,7 @@ light:
     id: light_ch2
     name: "通道 2"
     cold_white: pwm_ch2_cw
-    warm_white: pwm_ch2_ww
+    warm_white: timed_ch2_ww
     cold_white_color_temperature: 6500 K
     warm_white_color_temperature: 2700 K
     constant_brightness: true
@@ -258,7 +324,7 @@ light:
     id: light_ch3
     name: "通道 3"
     cold_white: pwm_ch3_cw
-    warm_white: pwm_ch3_ww
+    warm_white: timed_ch3_ww
     cold_white_color_temperature: 6500 K
     warm_white_color_temperature: 2700 K
     constant_brightness: true
@@ -270,7 +336,7 @@ light:
     id: light_ch4
     name: "通道 4"
     cold_white: pwm_ch4_cw
-    warm_white: pwm_ch4_ww
+    warm_white: timed_ch4_ww
     cold_white_color_temperature: 6500 K
     warm_white_color_temperature: 2700 K
     constant_brightness: true
@@ -282,7 +348,7 @@ light:
     id: light_ch5
     name: "通道 5"
     cold_white: pwm_ch5_cw
-    warm_white: pwm_ch5_ww
+    warm_white: timed_ch5_ww
     cold_white_color_temperature: 6500 K
     warm_white_color_temperature: 2700 K
     constant_brightness: true
@@ -294,7 +360,7 @@ light:
     id: light_ch6
     name: "通道 6"
     cold_white: pwm_ch6_cw
-    warm_white: pwm_ch6_ww
+    warm_white: timed_ch6_ww
     cold_white_color_temperature: 6500 K
     warm_white_color_temperature: 2700 K
     constant_brightness: true
@@ -323,13 +389,17 @@ i2c:
 
 sensor:
   - platform: ina2xx_i2c
+    id: ina_monitor
     model: INA237
     address: 0x40
     shunt_resistance: 0.002 ohm
     max_current: 20 A
     # adc_range 1 = ±40.96mV 档 → 2mΩ 采样电阻下满量程 20.48A
     adc_range: 1
-    update_interval: 1s
+    # 三项转换共 103.68 ms。下方每秒主动触发一轮读取，避免两个定时器错相。
+    adc_time: 540us
+    adc_averaging: 64
+    update_interval: never
     current:
       name: "总电流 Current"
       id: bus_current
@@ -337,6 +407,9 @@ sensor:
     power:
       name: "总功率 Power"
       id: bus_power
+      on_value:
+        then:
+          - lambda: 'id(ina_settle_loops) = 4;'
       accuracy_decimals: 1
     bus_voltage:
       name: "母线电压 Voltage"
@@ -368,9 +441,19 @@ sensor:
 # ⚠️ 12.0A 这个阈值是**未校准**的:复核 🟡-2 给出的最坏未校准误差在 25℃ 约
 #    ±0.18A、100℃ 约 ±0.27A。验板做完 0/3/6/9/12A 五点校准之后,应把
 #    current_limit 按残余误差下移,才谈得上"绝不超过 12A"。
-# ⚠️ INA237 一个完整新样本约 1.582s(复核 🟡-1),1s 轮询看到的可能是旧值;
-#    验板时按那一节调 adc_time / adc_averaging,再复核这里的步进。
 globals:
+  - id: pwm_ready
+    type: bool
+    initial_value: 'false'
+  - id: boot_enable_pending
+    type: bool
+    initial_value: 'true'
+  - id: ina_ready
+    type: bool
+    initial_value: 'false'
+  - id: ina_settle_loops
+    type: int
+    initial_value: '-1'
   - id: power_scale
     type: float
     restore_value: false
@@ -402,54 +485,35 @@ script:
           for (int k = 0; k < 12; k++)
             outs[k]->set_max_power(id(static_max_power)[k] * s);
 
-          // ⚠️ 只调 set_max_power() 是**假限流**。ESPHome 2026.7.4
-          //    components/output/float_output.cpp:10-12,set_max_power() 只给
-          //    max_power_ 赋值;真正的比例换算和 write_state() 发生在之后的
-          //    FloatOutput::set_level()(同文件 19-38 行)。灯稳定点亮后不会再有
-          //    人调 set_level(),硬件占空比根本不变,日志却已经打印"限幅至 x%"。
-          //
-          //    所以这里显式让每个已点亮的 light 重写一次输出。调用链:
-          //      LightCall(transition_length=0u)
-          //        → light_call.cpp validate_():transition 为 0 → 清 FLAG_HAS_TRANSITION
-          //        → perform() 走 INSTANT CHANGE → LightState::set_immediately_()
-          //        → schedule_write_() → 下一次 loop → CWWWLightOutput::write_state()
-          //        → FloatOutput::set_level() → 新的 max_power_ 落到 LEDC 占空比。
-          //    publish=false / save=false:限幅不改 HA 里显示的亮度(限幅本来就
-          //    只压占空比上限),也不写 flash。
-          //    副作用:正在进行的 500ms 过渡会被打断、直接跳到目标值 —— 过流时
-          //    这是可接受的。
-          //
-          //    ⚠️ 未经实物验证:没有板子就没法确认稳态满亮下电流真的从 17.5A
-          //    降下来。验板时必须用钳流表确认,见 docs/bring-up-checklist.md。
+          // set_max_power 只更新比例。按当前过渡帧重新写 PWM，保留目标亮度和过渡。
           light::LightState *lights[6] = {
             id(light_ch1), id(light_ch2), id(light_ch3),
             id(light_ch4), id(light_ch5), id(light_ch6)};
-          for (auto *lt : lights) {
-            if (!lt->remote_values.is_on())
-              continue;
-            lt->make_call().set_transition_length(0u).set_publish(false).set_save(false).perform();
-          }
+          for (auto *lt : lights)
+            lt->get_output()->write_state(lt);
 
 interval:
   - interval: 1s
+    startup_delay: 250ms
     then:
+      - lambda: 'id(ina_settle_loops) = -1;'
+      - component.update: ina_monitor
+      - delay: 500ms
       - lambda: |-
           const float i = id(bus_current).state;
-
-          // ---- INA237 读数无效 → 锁存切断输出(设计文档 §9:传感器故障时禁止输出)
-          if (std::isnan(i)) {
-            id(ina_fault_count) += 1;
-            // 判据必须是 >= 而不是 ==:用 == 5 时,人在 HA 里重新打开"输出使能"
-            // 的那一刻计数已经是 6、7……,永远不再命中。
+          // 驱动读失败时可能发布 0 A，必须同时检查整轮 I²C 结果和新样本。
+          id(ina_ready) = id(ina_settle_loops) == 0 && std::isfinite(i)
+              && !id(ina_monitor).is_failed() && !id(ina_monitor).status_has_warning();
+          if (!id(ina_ready)) {
+            if (id(ina_fault_count) < 5)
+              ++id(ina_fault_count);
             if (id(ina_fault_count) >= 5) {
               if (!id(ina_fault_latched)) {
                 id(ina_fault_latched) = true;
                 ESP_LOGE("guard", "INA237 连续 %d 次读数无效,锁存切断输出", id(ina_fault_count));
                 id(fault_ina).publish_state(true);
               }
-              // 锁存期间反复压回去,配合 hct245_enable 的 on_turn_on 兜底。
-              if (id(hct245_enable).state)
-                id(hct245_enable).turn_off();
+              id(hct245_enable).turn_off();
             }
             return;
           }
@@ -460,6 +524,12 @@ interval:
             id(ina_fault_latched) = false;
             ESP_LOGW("guard", "INA237 读数已恢复(%.2fA),解除锁存;输出需手动重新使能", i);
             id(fault_ina).publish_state(false);
+          }
+
+          if (id(pwm_ready) && id(boot_enable_pending)) {
+            id(boot_enable_pending) = false;
+            id(hct245_enable).turn_on();
+            ESP_LOGI("guard", "INA237 首次采样有效，已使能 HCT245");
           }
 
           // ---- 11A 预警(设计文档 §3)
@@ -490,7 +560,6 @@ interval:
           ESP_LOGW("guard", "总电流 %.2fA,输出限幅至 %.0f%%", i, s * 100.0f);
           id(limiting_active).publish_state(s < 0.999f);
           id(power_scale_pct).publish_state(s * 100.0f);
-          // 只在系数真的变了时才重写输出:无谓的重写会打断正在进行的过渡。
           id(apply_power_scale)->execute();
 
 # ---------------------------------------------------------------------------

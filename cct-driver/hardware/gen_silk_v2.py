@@ -4,11 +4,10 @@
 必须用 KiCad 自带 python 运行:
   /Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 gen_silk_v2.py
 
-**只写板级丝印文字(gr_text),一个铜箔、一个位号都不碰。** 位号归位是
-`gen_silk_refdes_fix.py` 的活,两者互不干涉。
+同时修整封装丝印与板边位号，铜箔与焊盘保持不变。再用 gen_silk_refdes_fix.py 检查位号歧义。
 
 **幂等**:每次先把本脚本上次写的板级 F.SilkS 文字全删掉再重写
-(靠一个不可见的标记行认领,见 TAG)。
+(按内容匹配，见 TAG_TEXTS)。
 
 老的 `gen_silk.py` 坐标是 110×145 那块板的,整份对不上 v2,所以另起一份。
 文字都用**英文与符号**:出货 Gerber 走 KiCad 的笔画字体,中文在上面既不保证
@@ -47,16 +46,41 @@ def T(txt, x, y, size=0.8, angle=0.0, mirror=False, bold=False):
     TEXTS.append((txt, x, y, size, angle, bold))
 
 
+# 仅裁短碰到开窗的线端，保留电解电容的倒角和二极管的极性条。
+for ref in ["C16", "C18", "C20", "C22", "C24", "C26", "DZ1", "LED1", "U4"]:
+    fp = board.FindFootprintByReference(ref)
+    center = fp.GetPosition()
+    if ref.startswith("C"):
+        fp.Reference().SetPosition(VECTOR2I(center.x, center.y - FromMM(5.3)))
+    for shape in fp.GraphicalItems():
+        if shape.GetLayer() != FSILK or shape.GetClass() != "PCB_SHAPE":
+            continue
+        if ref == "LED1" and shape.GetShape() == pcbnew.SHAPE_T_CIRCLE:
+            shape.SetCenter(VECTOR2I(FromMM(29.25), FromMM(4.65)))
+            shape.SetEnd(VECTOR2I(FromMM(29.4), FromMM(4.65)))
+        if shape.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+            continue
+        for pt, setter in ((shape.GetStart(), shape.SetStart), (shape.GetEnd(), shape.SetEnd)):
+            dy = pt.y - center.y
+            if ref.startswith("C") and abs(dy) == FromMM(0.78):
+                setter(VECTOR2I(pt.x, center.y + FromMM(1.2 if dy > 0 else -1.2)))
+            elif ref == "DZ1" and abs(dy) == FromMM(0.68):
+                setter(VECTOR2I(pt.x, center.y + FromMM(0.85 if dy > 0 else -0.85)))
+            elif ref == "U4" and pt.x == FromMM(0.12):
+                setter(VECTOR2I(FromMM(0.6), pt.y))
+
+# 原始库位号越过板框，成板时会被切掉。
+for ref, x, y in (("U4", 16.6, 1.4), ("J9", 106.9, 4.9), ("H3", 61, 1.2)):
+    board.FindFootprintByReference(ref).Reference().SetPosition(VECTOR2I(FromMM(x), FromMM(y)))
+
 # ---------------------------------------------------------------- 六路输出端子
 # 读起来就是「灯 → CW/WW → 端子的 V+ CW WW → CH1..CH6」一路从上往下对得上。
 for n, cx in COL_X.items():
-    # 端子那两行要落在 MOS 下沿(134.80)与端子体上沿(138.16)之间那 3.36mm 里,
-    # 再往下就被插座本体挡住看不见了(渲染图上验过)。
-    T(f"CH{n}", cx, 136.2, 1.0, bold=True)  # 再往上会压到 MOS 的焊盘(下沿 134.80),
-                                            # 再往下会和 V+/CW/WW 那一行叠上
-    T("V+", cx - 3.81, 137.5, 0.65)
-    T("CW", cx, 137.5, 0.65)
-    T("WW", cx + 3.81, 137.5, 0.65)
+    # 端子前方支撑带给通道号留足字高，接线时三个引脚名贴着对应端子读。
+    T(f"CH{n}", cx, 161.6, 1.4, bold=True)
+    T("V+", cx - 3.81, 136.9, 0.9)
+    T("CW", cx, 136.9, 0.9)
+    T("WW", cx + 3.81, 136.9, 0.9)
     # 指示灯:左半边是 CW、右半边是 WW(一列之内左右镜像,见 gen_pcb_v2.py)
     T("CW", cx - 5.52, LED_Y - 2.6, 0.6)
     T("WW", cx + 5.52, LED_Y - 2.6, 0.6)
@@ -64,24 +88,28 @@ for n, cx in COL_X.items():
     # (渲染图上就是「4A7T」这种糊在一起的样子)。改成在脊椎带里写一行总的。
 
 # ---------------------------------------------------------------- 24V 进线
-T("24V IN", 116.0, 131.4, 1.1, bold=True)
-T("+", 112.19, 137.6, 0.9)
-T("-", 119.81, 137.6, 0.9)
+T("24V DC IN", 116.0, 161.6, 1.1, bold=True)
+T("+24V", 112.19, 137.6, 0.95, bold=True)
+T("GND", 119.81, 137.6, 0.95, bold=True)
 T("F1  ATO 15A", 116.0, 123.2, 0.7)
 T("F2-F7  4A T 32V", 26.0, 74.0, 0.9)   # 写在脊椎带里 —— 保险丝座正下方那一条会被座体挡住
 
 # ⚠️ 人类 2026-08-15 确认的操作规矩:带电插拔那颗 24V 端子会拉火花烧触点。
 # 写在 J1 正下方的支撑带里 —— 那一片是空板,插拔的时候眼睛正好看得到。
 # 长度按板宽收过:原来那句伸出板框外面去了(渲染图上验过)。
-T("24V MAX 12A  -  POWER OFF BEFORE UNPLUG J1", 106.0, 152.6, 0.85, bold=True)
+T("J1: POWER OFF BEFORE UNPLUG", 106.0, 152.6, 0.85, bold=True)
 T("POWER OFF BEFORE UNPLUG", 45.0, 152.6, 0.9, bold=True)
 
 # ---------------------------------------------------------------- 上板边接口
 T("USB-C  PROG", 64.0, 12.0, 0.65)  # 不能压 J2 的触点排(挡锡),也不能挤在
                                     # R9/R10 之间(渲染图上糊成一团)。放到 J2 右边、
                                     # H3 支撑孔下方那块空地上
+T("BOOT", 22.0, 41.5, 0.85)
+T("RESET", 11.0, 41.5, 0.85)
 T("SW1-4 + GND", 37.0, 9.9, 0.7)
-T("UART 5V", 74.0, 10.6, 0.7)   # J10 的塑料体在渲染图上比封装外框还往下探一点,让开
+for x, label in zip((70.25, 72.75, 75.25, 77.75), ("5V", "G", "TX", "RX")):
+    T(label, x, 10.6, 0.7)
+T("UART  3V3 IO", 74.0, 12.3, 0.7)   # J10 的塑料体在渲染图上比封装外框还往下探一点,让开
 T("I2C 3.3V", 112.0, 10.0, 0.7)
 
 # ---------------------------------------------------------------- 测试焊盘
@@ -95,13 +123,16 @@ for ref, label in (("TP1", "V24"), ("TP2", "GND"), ("TP3", "5V"), ("TP4", "3V3")
     T(label, ToMM(p.x), ToMM(p.y) + 2.1, 0.6)
 
 # ---------------------------------------------------------------- 板名
-T("cct-driver  v2", 60.0, 68.0, 1.6, bold=True)
-T("6CH CCT LED DRIVER  24V 12A", 60.0, 71.0, 0.9)
+T("CCT DRIVER  /  V2", 60.0, 68.0, 1.6, bold=True)
+T("6 CHANNELS    24V DC    12A TOTAL", 60.0, 71.0, 0.9)
 
 # ============================================================================
 # 落笔
 # ============================================================================
-TAG_TEXTS = {t[0] for t in TEXTS}
+TAG_TEXTS = {t[0] for t in TEXTS} | {
+    "+", "-", "cct-driver  v2", "6CH CCT LED DRIVER  24V 12A", "24V IN",
+    "UART 5V", "24V MAX 12A  -  POWER OFF BEFORE UNPLUG J1",
+}
 
 removed = 0
 _old = [d for d in board.GetDrawings()
@@ -130,8 +161,8 @@ pcbnew.SaveBoard(str(BOARD), board)
 
 print(f"[丝印] 清掉上次的 {removed} 条,写入 {len(TEXTS)} 条板级功能标注")
 print("   六路端子:CHn / V+ CW WW / 指示灯 CW·WW")
-print("   进线:24V IN MAX 12A / + - / F1 ATO 15A;支路保险丝规格写在脊椎带一行")
-print("   ⚠️ 操作警示:「POWER OFF BEFORE UNPLUG J1」写在 J1 正下方的支撑带里,下板边另有一句")
-print("   接口:USB-C PROG / SW1-4 + GND / UART 5V / I2C 3.3V;9 个测试焊盘各自标网络")
-print("   板名:cct-driver v2 + 一行说明")
+print("   进线:24V DC IN / +24V GND / F1 ATO 15A;支路保险丝规格写在脊椎带一行")
+print("   ⚠️ 操作警示:「J1: POWER OFF BEFORE UNPLUG」写在 J1 正下方的支撑带里,下板边另有一句")
+print("   接口:USB-C PROG / SW1-4 + GND / UART 3V3 IO / I2C 3.3V;9 个测试焊盘各自标网络")
+print("   板名:CCT DRIVER / V2 + 一行说明")
 sys.exit(0)
