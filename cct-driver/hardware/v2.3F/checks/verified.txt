@@ -1,0 +1,16 @@
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+Saved DRC Report to /tmp/tmpui25myn9/drc.rpt
+match 919 4 0
+L1 [('1', 'SW_NODE'), ('2', 'V5_BUCK')]
+pads Counter({1: 944, 0: 43})
+widths [('V24_IN', 3.0), ('V24_FUSED', 1.0), ('V24_PROT', 0.2), ('CH1_VOUT', 0.2)]
+vias 865
+passed
+Counter({'T1': 27, 'T2': 4})
+Verified six branch gates, feedback pins, SW layer, and drill list.
+Driver to first resistor (mm) [3.65, 5.7, 7.76, 9.81, 8.5, 6.45, 4.4, 2.35, 3.25, 5.3, 6.3, 4.25]
+V24_IN sampled fill (mm) at y= 173 7.6
+V24_FUSED sampled fill (mm) at y= 167 6.5
+V24_PROT sampled fill (mm) at y= 73.5 4.1

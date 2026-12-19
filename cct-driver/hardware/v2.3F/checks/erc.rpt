@@ -1,0 +1,8 @@
+ERC report (2026-12-19T15:52:37+0800, Encoding UTF8)
+
+***** Sheet /
+[lib_symbol_mismatch]: Symbol 'SMDRI127-330MT' doesn't match copy in library 'cct'
+    ; warning
+    @(30.48 mm, 454.66 mm): Symbol L1 [SMDRI127-330MT]
+
+ ** ERC messages: 1  Errors 0  Warnings 1
