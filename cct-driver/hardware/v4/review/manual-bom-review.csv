@@ -1,0 +1,8 @@
+﻿Comment,Designator,Footprint,LCSC Part #
+ARM_CONTACT,J83,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,
+ATO_DC_TBD,F80,cct:FUSE-TH_4P-L19.8-W6.7_3557-2,
+DRY_CONTACT,J82,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,
+KF2EDGV-3.81-3P,"J1,J2,J3,J4,J5,J6",cct:CONN-TH_3P-P3.81_KF2EDGV-3.81-3P,C441333
+KF7.62-2P,J80,cct:CONN-TH_KF7.62-2P,C707824
+NC_STOP,J84,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,
+UART_3V3,J81,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,

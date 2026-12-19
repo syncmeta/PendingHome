@@ -89,7 +89,7 @@ assert nets['U52'][8:]== 'MAIN_EN V3P3 MASTER_ARM V3P3 MAIN_CLR V3P3'.split()
 assert nets['R212']==['MAIN_EN','BASE']
 assert nets['U56']=='GND HEART RAIL_OK NC FALL_OK WDC2 WDR2 GND HEART V3P3 RAIL_OK NC RISE_OK WDC WDR V3P3'.split()
 for i in range(1,7):
-    assert nets[f'U{60+i}']==f'ON{i} CWPWM{i} GND WWPWM{i} ON{i} WWDRV{i} V5 CWDRV{i}'.split()
+    assert nets[f'U{60+i}']==f'ON{i} CWPWM{i} GND WWPWM{i} WWDRV{i} V5 CWDRV{i} ON{i}'.split()
     for j,side in enumerate(('CW','WW')):
         assert nets[f'Q{2*i-1+j}']==[f'{side}G{i}',f'{side}{i}','GND']
         assert nets[f'R{100+2*i+j}']==[f'{side}DRV{i}',f'{side}G{i}']

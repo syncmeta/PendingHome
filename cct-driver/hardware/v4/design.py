@@ -28,13 +28,15 @@ def prop(name,val,x,y):
     return f'(property "{name}" "{val}" (at {x} {y} 0) (effects (font (size 1.1 1.1))))'
 def add(ref,val,foot,x,y,nets,sx,sy,names=None):
     assert all(row[0]!=ref for row in rows),ref
+    x,y={"TP118":(22,7),"TP120":(32,4),"TP121":(34,12),"TP122":(44,13),"TP123":(99,13),"TP124":(87,18),"TP111":(126,15)}.get(ref,(x,y))
     lib,fn=foot.split(':')
-    fp=k.FootprintLoad(str(Path('../kicad-lib/cct.pretty').resolve()) if lib=='cct' else '/usr/share/kicad/footprints/'+lib+'.pretty',fn)
+    fp=k.FootprintLoad(str(Path('Board.pretty').resolve()) if lib=='Board' else str(Path('../kicad-lib/cct.pretty').resolve()) if lib=='cct' else '/usr/share/kicad/footprints/'+lib+'.pretty',fn)
     assert fp,foot
     fp.SetFPID(k.LIB_ID(lib,fn))
     fp.SetReference(ref)
     fp.SetValue(val)
     fp.SetPosition(vector(x,y))
+    if ref=='J80':fp.SetOrientationDegrees(180)
     board.Add(fp)
     if ref.startswith("TP"):fp.SetExcludedFromBOM(False)
     fp.Reference().SetTextSize(vector(.68,.68))
@@ -71,7 +73,7 @@ def add(ref,val,foot,x,y,nets,sx,sy,names=None):
     libs[key]='\n'.join(symbol)+'))'
     instances.append('\n'.join(inst)+')')
     rows.append([ref,val,foot,x,y,*[s or 'NC' for s in nets]])
-for a,b in zip([(0,0),(150,0),(150,120),(0,120)],[(150,0),(150,120),(0,120),(0,0)]):
+for a,b in zip([(0,-46),(150,-46),(150,125),(0,125)],[(150,-46),(150,125),(0,125),(0,-46)]):
  t=k.PCB_SHAPE(board);t.SetShape(k.SHAPE_T_SEGMENT);t.SetLayer(k.Edge_Cuts);t.SetStart(vector(*a));t.SetEnd(vector(*b));t.SetWidth(50000);board.Add(t)
 t14='Package_SO:TSSOP-14_4.4x5mm_P0.65mm'
 for i in range(1,7):
@@ -86,7 +88,7 @@ for i in range(1,7):
  put(f'U{i}','TPS42S40BQ-TSAR-S','Package_SO:TSSOP-14-1EP_4.4x5mm_P0.65mm',0,55,'GND GND ON@ GND OUT@ OUT@ OUT@ F@ F@ F@ GND ON@ ICL@ CS@ GND','NC GND IN NC OUT OUT OUT VS VS VS NC DEN ICL CS EP')
  put(f'C{i}','100n 100V','Capacitor_SMD:C_0805_2012Metric',5.7,56,'F@ GND')
  put(f'D{i}','SS36B','Diode_SMD:D_SMB',-4,61.5,'OUT@ GND')
- for j,(val,dx,y,nodes) in enumerate([('706R 0.1%',6,53,'ICL@ GND'),('510R 1%',6,50,'CS@ GND'),('10k 0.1%',6,60,'CS@ MON@'),('10k 0.1%',6,62,'MON@ GND'),('10k',-6,53,'ON@ GND'),('10k',-6,65,'CLR@ SAFE'),('10k',-6,68,'REQ@ GND')]):
+ for j,(val,dx,y,nodes) in enumerate([('706R 0.1%',6,53,'ICL@ GND'),('510R 1%',6,50,'CS@ GND'),('10k 0.1%',6,60,'CS@ MON@'),('10k 0.1%',6,62,'MON@ GND'),('2k2',-6,53,'ON@ GND'),('10k',-6,65,'CLR@ SAFE'),('10k',-6,68,'REQ@ GND')]):
   put(f'R{i*10+j}',val,res,dx,y,nodes)
  for j,side in enumerate(('CW','WW')):
   dx=5.6*(2*j-1)
@@ -94,7 +96,7 @@ for i in range(1,7):
   put(f'R{100+2*i+j}','22R',res,dx,88,f'{side}DRV@ {side}G@')
   put(f'R{120+2*i+j}','10k',res,dx,90,f'{side}G@ GND')
   put(f'D{10+2*i+j}','SS36B','Diode_SMD:D_SMB',dx,104,f'OUT@ {side}@')
- put(f'U{60+i}','DUAL_DRV_5V_TBD','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',0,81,'ON@ CWPWM@ GND WWPWM@ ON@ WWDRV@ V5 CWDRV@','ENA INA GND INB ENB OUTB VDD OUTA')
+ put(f'U{60+i}','SGM48524AXS8G_TR','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',0,81,'ON@ CWPWM@ GND WWPWM@ WWDRV@ V5 CWDRV@ ON@','ENA INA GND INB OUTB VDD OUTA ENB')
  put(f'C{260+i}','1u X7R','Capacitor_SMD:C_0805_2012Metric',6,80,'V5 GND')
  for j,side in enumerate(('CW','WW')):
   put(f'R{300+2*i+j}','10k',res,-6,76+3*j,f'{side}PWM@ GND')
@@ -189,9 +191,10 @@ for j,(x,y,node) in enumerate([(21,20,'TMAIN'),(75,49.5,'TBANK')]):
  master('R'+str(423+j),'2k2 0.1%',res,30,28+3*j,'VMON '+node)
 for j,node in enumerate(['TMAIN','TBANK','THOT','TOPEN','VMON']):
  master('TP'+str(130+j),node,tp,8+4*j,34,node)
+exec(Path('control.py').read_text())
 with open('channels.csv' ,'w') as f:csv.writer(f,lineterminator='\n').writerows(rows)
 lib='\n'.join(libs.values())
 Path('PH.kicad_sym').write_text('(kicad_symbol_lib (version 20231120) (generator "PH")\n'+lib.replace('"PH:','"')+')')
 Path('power4.kicad_sch').write_text('(kicad_sch (version 20231120) (generator "PH") (uuid "'+uid()+'") (paper "A0") (lib_symbols '+lib+')\n'+'\n'.join(instances)+')')
-k.SaveBoard('power4.kicad_pcb',board)
+k.SaveBoard("blank.kicad_pcb",board)
 os._exit(0)

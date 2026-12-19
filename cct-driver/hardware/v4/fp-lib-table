@@ -1,3 +1,4 @@
 (fp_lib_table (version 7)
+ (lib (name "Board")(type "KiCad")(uri "${KIPRJMOD}/Board.pretty")(options "")(descr "V4 EP and drill study"))
  (lib (name "cct")(type "KiCad")(uri "${KIPRJMOD}/../kicad-lib/cct.pretty")(options "")(descr "PendingHome"))
 )
