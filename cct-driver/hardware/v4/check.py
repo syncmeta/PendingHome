@@ -80,3 +80,50 @@ for ratio in (11,14):
              for a,b,c,d in product((-1,1),repeat=4)]
     print('window V',round(min(corners),3),round(max(corners),3))
 print('PASS 128 master latch cases')
+
+assert nets['R230']==['FUSED24','VIN24']
+assert nets['U53']=='GND GND V5 FUSED24 VIN24 ISUM'.split()
+assert nets['U54']=='WIN ISUM IREF GND IREF ISUM OC_OK V5'.split()
+assert nets['U55']=='PERMIT OC_OK GND MAIN_CLR V3P3'.split()
+assert nets['U52'][8:]== 'MAIN_EN V3P3 MASTER_ARM V3P3 MAIN_CLR V3P3'.split()
+assert nets['R212']==['MAIN_EN','BASE']
+assert nets['U56']=='GND HEART RAIL_OK NC FALL_OK WDC2 WDR2 GND HEART V3P3 RAIL_OK NC RISE_OK WDC WDR V3P3'.split()
+for i in range(1,7):
+    assert nets[f'U{60+i}']==f'ON{i} CWPWM{i} GND WWPWM{i} ON{i} WWDRV{i} V5 CWDRV{i}'.split()
+    for j,side in enumerate(('CW','WW')):
+        assert nets[f'Q{2*i-1+j}']==[f'{side}G{i}',f'{side}{i}','GND']
+        assert nets[f'R{100+2*i+j}']==[f'{side}DRV{i}',f'{side}G{i}']
+        assert nets[f'R{300+2*i+j}']==[f'{side}PWM{i}','GND']
+for prev,edge,permit,oc_ok in product((False,True),repeat=4):
+    main=permit and oc_ok and (edge or prev)
+    if not permit or not oc_ok:
+        assert not main
+# Screening allowance incl. offset & common mode, not a guaranteed spec.
+amps=[]
+for a,b,c,d,e,f,g in product((-1,1),repeat=7):
+    top,bot=10*(1+.001*a),30*(1+.001*b)
+    ref=1.8*(1+.01*c)*bot/(top+bot)+.005*d
+    amps.append((ref/(50*(1+.01*e))+.0006*f)/(.002*(1+.01*g)))
+print('sum current screen A',min(amps),max(amps))
+assert 4*3.063<min(amps)<max(amps)<5*load
+for t in (100,300,500):
+    print('ns, W switching at 70W load',t,0.5*70*t*1e-9*19531.25)
+print('PASS R4')
+assert nets['U57']=='RISE_OK FALL_OK GND WD_OK V3P3'.split()
+assert nets['C258']==['WDC2','WDR2'] and nets['R236']==['V3P3','WDR2']
+# Ideal retriggerable timers, including one possible clear-release trigger.
+def wd(samples,timeout=149):
+    rising,falling=-timeout,-timeout
+    prev=None
+    for ms,x in enumerate(samples):
+        if x!=prev:
+            if x: rising=ms
+            else: falling=ms
+        yield ms-max(rising,falling)<timeout and ms-min(rising,falling)<timeout
+        prev=x
+for level in (0,1):
+    assert not any(wd([level]*500))
+    beats=[(n//20)%2 for n in range(400)]
+    status=list(wd(beats+[level]*300))
+    assert all(status[20:400]) and not any(status[550:])
+print('PASS nominal heartbeat startup and stuck level cases')

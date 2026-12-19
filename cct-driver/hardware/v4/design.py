@@ -85,15 +85,19 @@ for i in range(1,7):
  put(f'F{i}','DC_FUSE_TBD','Fuse:Fuse_1812_4532Metric',0,45,'BUS24 F@')
  put(f'U{i}','TPS42S40BQ-TSAR-S','Package_SO:TSSOP-14-1EP_4.4x5mm_P0.65mm',0,55,'GND GND ON@ GND OUT@ OUT@ OUT@ F@ F@ F@ GND ON@ ICL@ CS@ GND','NC GND IN NC OUT OUT OUT VS VS VS NC DEN ICL CS EP')
  put(f'C{i}','100n 100V','Capacitor_SMD:C_0805_2012Metric',5.7,56,'F@ GND')
- put(f'D{i}','SS36','Diode_SMD:D_SMB',-4,61.5,'OUT@ GND')
+ put(f'D{i}','SS36B','Diode_SMD:D_SMB',-4,61.5,'OUT@ GND')
  for j,(val,dx,y,nodes) in enumerate([('706R 0.1%',6,53,'ICL@ GND'),('510R 1%',6,50,'CS@ GND'),('10k 0.1%',6,60,'CS@ MON@'),('10k 0.1%',6,62,'MON@ GND'),('10k',-6,53,'ON@ GND'),('10k',-6,65,'CLR@ SAFE'),('10k',-6,68,'REQ@ GND')]):
   put(f'R{i*10+j}',val,res,dx,y,nodes)
  for j,side in enumerate(('CW','WW')):
   dx=5.6*(2*j-1)
-  put(f'Q{2*i-1+j}','NMOS60V_TBD','Package_TO_SOT_SMD:TO-252-2',dx,97,f'{side}G@ {side}@ GND','G D S')
-  put(f'R{100+2*i+j}','100R',res,dx,88,f'{side}PWM@ {side}G@')
+  put(f'Q{2*i-1+j}','UMW 20N06','Package_TO_SOT_SMD:TO-252-2',dx,97,f'{side}G@ {side}@ GND','G D S')
+  put(f'R{100+2*i+j}','22R',res,dx,88,f'{side}DRV@ {side}G@')
   put(f'R{120+2*i+j}','10k',res,dx,90,f'{side}G@ GND')
-  put(f'D{10+2*i+j}','SS36','Diode_SMD:D_SMB',dx,104,f'OUT@ {side}@')
+  put(f'D{10+2*i+j}','SS36B','Diode_SMD:D_SMB',dx,104,f'OUT@ {side}@')
+ put(f'U{60+i}','DUAL_DRV_5V_TBD','Package_SO:SOIC-8_3.9x4.9mm_P1.27mm',0,81,'ON@ CWPWM@ GND WWPWM@ ON@ WWDRV@ V5 CWDRV@','ENA INA GND INB ENB OUTB VDD OUTA')
+ put(f'C{260+i}','1u X7R','Capacitor_SMD:C_0805_2012Metric',6,80,'V5 GND')
+ for j,side in enumerate(('CW','WW')):
+  put(f'R{300+2*i+j}','10k',res,-6,76+3*j,f'{side}PWM@ GND')
  put(f'J{i}','KF2EDGV','cct:CONN-TH_3P-P3.81_KF2EDGV-3.81-3P',0,112,'OUT@ CW@ WW@')
  if i%2:
   j=i+1
@@ -106,37 +110,60 @@ for i in range(1,7):
   put(f'TP{10*i+j}',node,tp,4*j-6,38,node+'@')
  for j,node in enumerate(['CS','CLR','ON']):
   put(f'TP{10*i+4+j}',node,tp,4*j-4,41.4,node+'@')
-add('U40','74HC14',t14,102,27,'REQ1 IDLE1 REQ2 IDLE2 REQ3 IDLE3 GND IDLE4 REQ4 IDLE5 REQ5 IDLE6 REQ6 V3P3'.split(),330.2,520.7,'A1 Y1 A2 Y2 A3 Y3 GND Y4 A4 Y5 A5 Y6 A6 VCC'.split())
-add('C40','100n',cap,108,24,['V3P3','GND'],431.8,520.7)
+add('U40','74HC14',t14,102,27,'REQ1 IDLE1 REQ2 IDLE2 REQ3 IDLE3 GND IDLE4 REQ4 IDLE5 REQ5 IDLE6 REQ6 V3P3'.split(),330.2,660.4,'A1 Y1 A2 Y2 A3 Y3 GND Y4 A4 Y5 A5 Y6 A6 VCC'.split())
+add('C40','100n',cap,108,24,['V3P3','GND'],431.8,660.4)
 for j,node in enumerate(['SAFE','REARM']):
- add(f'R{201+j}','10k',res,60+5*j,27,[node,'GND'],76.2+101.6*j,520.7)
+ add(f'R{201+j}','10k',res,60+5*j,27,[node,'GND'],76.2+101.6*j,660.4)
 for i,node in enumerate(['SAFE','REARM','REF1V8','V3P3','V5','GND','BUS24']):
- add(f'TP{100+i}',node,tp,60+i*5,31,[node],76.2+101.6*i,495.3)
+ add(f'TP{100+i}',node,tp,60+i*5,31,[node],76.2+101.6*i,635.0)
 #MASTER
 # Master cutoff, VIN24 is downstream of external fuse and surge protection.
 def master(ref,value,foot,x,y,nodes,pins=None):
  idx=len(rows)-base
- add(ref,value,foot,x,y,nodes.split(' '),76.2+101.6*(idx%10),558.8+33.02*(idx//10),pins.split() if pins else None)
+ add(ref,value,foot,x,y,nodes.split(' '),812.8+76.2*(idx%5),25.4+33.02*(idx//5),pins.split() if pins else None)
 base=len(rows)
 master('Q50','PMOS60V_TBD','Package_TO_SOT_SMD:TO-263-2',13,16,'PGATE BUS24 VIN24','G D S')
 master('Q51','NPN60V_TBD','Package_TO_SOT_SMD:SOT-23',37,18,'BASE GND SINK','B E C')
-master('D50','12V_ZENER_TBD','Diode_SMD:D_SOD-123',24,10,'VIN24 PGATE','K A')
+master('D50','BZT52C12','Diode_SMD:D_SOD-123',24,10,'VIN24 PGATE','K A')
 master('R210','4k7',res,24,14,'VIN24 PGATE')
 master('R211','2k2 1W','Resistor_SMD:R_2512_6332Metric',27,19,'PGATE SINK')
-master('R212','2k2',res,38,13,'SAFE BASE')
+master('R212','2k2',res,38,13,'MAIN_EN BASE')
 master('R213','47k',res,38,23,'BASE GND')
 master('U50','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',51,14,'WIN REF1V8 UV GND REF1V8 OV WIN V5','O1 M1 P1 GND P2 M2 O2 VCC')
 for j,(v,ns) in enumerate([('110k','VIN24 UV'),('10k','UV GND'),('140k','VIN24 OV'),('10k','OV GND')]):
  master('R'+str(214+j),v+' 0.1%',res,46+5*(j%2),5+3*(j//2),ns)
 master('R218','10k',res,51,21,'WIN V3P3')
 master('U51','74LVC08',t14,66,13,'WIN RAIL_OK PWR_OK WD_OK TEMP_OK ENV_OK GND PERMIT RUN_OK READY READY ENV_OK PWR_OK V3P3','A1 B1 Y1 A2 B2 Y2 GND Y3 A3 B3 Y4 A4 B4 VCC')
-master('U52','74HC74',t14,82,13,'PERMIT V3P3 MASTER_ARM V3P3 SAFE  GND   V3P3 GND GND GND V3P3','CLR1 D1 CLK1 PRE1 Q1 NQ1 GND NQ2 Q2 PRE2 CLK2 D2 CLR2 VCC')
+master('U52','74HC74',t14,82,13,'PERMIT V3P3 MASTER_ARM V3P3 SAFE  GND  MAIN_EN V3P3 MASTER_ARM V3P3 MAIN_CLR V3P3','CLR1 D1 CLK1 PRE1 Q1 NQ1 GND NQ2 Q2 PRE2 CLK2 D2 CLR2 VCC')
 for j,x in enumerate([56,72,88]):
  master('C'+str(250+j),'100n',cap,x,10,('V5' if not j else 'V3P3')+' GND')
 for j,node in enumerate(['RAIL_OK','WD_OK','TEMP_OK','RUN_OK','MASTER_ARM','WIN','PERMIT','VIN24','PGATE']):
  x=60+5*j
  master('TP'+str(110+j),node,tp,x,4,node)
  if j<5: master('R'+str(220+j),'10k',res,x,21,node+' GND')
+# Input shunt, high-side current amplifier, dual comparator & independent clear
+master('R230','RLP25FEGR002','Resistor_SMD:R_2512_6332Metric',13,4,'FUSED24 VIN24')
+master('U53','TPA191A2-SC6R','Package_TO_SOT_SMD:SOT-363_SC-70-6',25,4,'GND GND V5 FUSED24 VIN24 ISUM','REF GND VS INP INM OUT')
+master('C253','100n',cap,29,4,'V5 GND')
+master('U54','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',37,6,'WIN ISUM IREF GND IREF ISUM OC_OK V5','O1 M1 P1 GND P2 M2 O2 VCC')
+master('C254','100n',cap,42,5,'V5 GND')
+master('R231','10k 0.1%',res,32,9,'REF1V8 IREF')
+master('R232','30k 0.1%',res,37,10,'IREF GND')
+master('R233','10k',res,43,10,'OC_OK V3P3')
+master('U55','74LVC1G08','Package_TO_SOT_SMD:SOT-23-5',94,13,'PERMIT OC_OK GND MAIN_CLR V3P3','A B GND Y VCC')
+master('C255','100n',cap,94,9,'V3P3 GND')
+# Retriggerable watchdog, positive edge, hold in reset until rails valid
+master('U56','74HC123','Package_SO:TSSOP-16_4.4x5mm_P0.65mm',117,13,'GND HEART RAIL_OK  FALL_OK WDC2 WDR2 GND HEART V3P3 RAIL_OK  RISE_OK WDC WDR V3P3','A1 B1 CLR1 NQ1 Q2 C2 RC2 GND A2 B2 CLR2 NQ2 Q1 C1 RC1 VCC')
+master('C256','100n',cap,123,10,'V3P3 GND')
+master('C257','1u X7R','Capacitor_SMD:C_0805_2012Metric',123,14,'WDC WDR')
+master('R234','330k',res,123,17,'V3P3 WDR')
+master('R235','10k',res,111,12,'HEART GND')
+master('C258','1u X7R','Capacitor_SMD:C_0805_2012Metric',111,14,'WDC2 WDR2')
+master('R236','330k',res,111,17,'V3P3 WDR2')
+master('U57','74LVC1G08','Package_TO_SOT_SMD:SOT-23-5',131,13,'RISE_OK FALL_OK GND WD_OK V3P3','A B GND Y VCC')
+master('C259','100n',cap,131,9,'V3P3 GND')
+for j,key in enumerate(['ISUM','IREF','OC_OK','MAIN_CLR','MAIN_EN','HEART']):
+ master('TP'+str(120+j),key,tp,105+5*j,4,key)
 with open('channels.csv' ,'w') as f:csv.writer(f,lineterminator='\n').writerows(rows)
 lib='\n'.join(libs.values())
 Path('PH.kicad_sym').write_text('(kicad_symbol_lib (version 20231120) (generator "PH")\n'+lib.replace('"PH:','"')+')')
