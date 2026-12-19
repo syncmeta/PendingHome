@@ -14,3 +14,11 @@
 ## 复查
 
 KiCad 9 打开 cct-23.kicad_pro，保留 PH.pretty、PH.kicad_sym 和同级目录旁的 ../kicad-lib。运行 /usr/bin/python3 verify.py。ERC 中 L1 仍有库差异警告，已核引脚 1 接 SW_NODE、2 接 V5_BUCK。production 下 BOM/CPL 按顶面装配，J12 使用中心修正。protection.csv 只描述保护区。固件依赖见 firmware/requirements.txt，使用自己的 secrets.yaml 编译，禁止将密钥文件打包。
+
+## 第二轮固件与主干铜皮复核
+
+启动 ARM 前先检查共享故障线。每次验证 TCA9534 时同时读取输出锁存、方向、极性和端口电平。复位仅接受故障后更新过的电流及电压样本，并且锁停满 500 ms，其他条件见首件清单。500 ms 是最短等待时间，不能据此判断负载已放电。若过早复位，待两路采样都更新后再手动操作。
+
+[铜皮网格结果](checks/copper.txt) 可在此目录用 python3 copper.py 重算，需要 NumPy、SciPy 和带 KiCad 9 pcbnew 的 /usr/bin/python3。对填充后的三个单层区域用方格电阻网络近似，比较 0.25 和 0.20 mm 网格，假设 35 µm 铜、理想等势端子及并联 MOS 焊端，20 °C 电阻率 1.724×10⁻⁸ Ω·m。80 °C 一列是假设铜温下的压降，不是温升预测。
+
+按 0.20 mm 网格，12 A 时 J1–F1、F1–并联 MOS、MOS–RS1 三段合计约 49.3 mV / 0.59 W，铜温 80 °C 约 60.9 mV。仅计指定填充区，不含额外走线、孔壁、保险丝、MOS 本体、分流器、下游配电或地回流。首件按实际电流和铜温对照测量，优先检查 MOS 到 RS1 段。网格缺少孔洞和接触细节，不能据此放行持续载流。

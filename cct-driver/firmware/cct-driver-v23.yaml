@@ -125,7 +125,7 @@ button:
                                       !id(ina_monitor).is_failed() && !id(ina_monitor).status_has_warning()};
               return !id(permission).state && !id(load_arm).state &&
                      id(branch_fault).has_state() && !id(branch_fault).state &&
-                     sample.valid() && std::abs(sample.amps) < 0.3f &&
+                     cct23::bank.reset_allowed(sample) &&
                      cct23::bank.prepare(*id(control_i2c));
           then:
             - lambda: |-
@@ -486,6 +486,7 @@ interval:
           };
           auto trip = [&]() {
             stop();
+            bank.latch(millis());
             id(tripped) = true;
             id(protection_alarm).publish_state(true);
             id(permission).turn_off();
@@ -505,7 +506,8 @@ interval:
             return;
           }
           if (!id(load_arm).state) {
-            if (id(tripped) || !bank.prepare(bus)) {
+            if (!id(branch_fault).has_state() || id(branch_fault).state ||
+                bank.fault_seen || id(tripped) || !bank.prepare(bus)) {
               trip();
               return;
             }
@@ -588,11 +590,10 @@ binary_sensor:
     on_press:
       - lambda: |-
           if (id(load_arm).state) {
-            cct23::bank.fault_seen = true;
+            cct23::bank.latch(millis());
             id(tripped) = true;
             id(hct245_enable).turn_off();
             id(load_arm).turn_off();
-            cct23::bank.mask = 0;
             id(protection_alarm).publish_state(true);
             id(permission).turn_off();
           }

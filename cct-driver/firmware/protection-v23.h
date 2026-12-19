@@ -25,6 +25,18 @@ struct Sample {
 struct Bank {
   uint8_t mask = 0;
   bool fault_seen = false;
+  uint32_t trip_time = 0;
+  void latch(uint32_t now) {
+    fault_seen = true;
+    trip_time = now;
+    mask = 0;
+  }
+  bool reset_allowed(const Sample &s) const {
+    if (!fault_seen || !s.valid() || std::abs(s.amps) >= 0.3f) return false;
+    // Unsigned ages also work across millis() rollover.
+    const uint32_t age = s.now - trip_time;
+    return age >= 500 && s.now - s.last_current < age && s.now - s.last_voltage < age;
+  }
   uint32_t enabled_at[6]{};
   float duty[12]{};
   static constexpr uint8_t address = 0x20;
@@ -37,7 +49,7 @@ struct Bank {
     return bus.write_readv(address, &reg, 1, &data, 1) == 0 && data == value;
   }
   template<class Bus> bool verify(Bus &bus, bool armed) {
-    return expect(bus, 3, 0xc0) && expect(bus, 2, 0) &&
+    return expect(bus, 1, mask) && expect(bus, 3, 0xc0) && expect(bus, 2, 0) &&
            expect(bus, 0, (armed ? 0xc0 : 0x80) | mask);
   }
   template<class Bus> bool prepare(Bus &bus) {

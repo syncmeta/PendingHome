@@ -25,7 +25,7 @@ struct Fake {
 };
 int main(){
   using namespace cct23;
-  for (int i=0; i<6; ++i) {
+  for (int i=0; i<7; ++i) {
     Fake bus; Bank b; bus.fail=i;
     assert(!b.prepare(bus));
   }
@@ -81,5 +81,26 @@ int main(){
   assert(s.valid()); s.now++; assert(!s.valid());
   s.now--; s.volts=26.1; assert(!s.valid());
   s.volts=24; s.amps=NAN; assert(!s.valid());
+  Bank guard;
+  Sample quiet{1000,900,950,0,24,true};
+  assert(!guard.reset_allowed(quiet));
+  guard.latch(950);
+  assert(!guard.reset_allowed(quiet));
+  quiet.now=1450;
+  assert(!guard.reset_allowed(quiet));
+  quiet.last_current=1200;
+  assert(!guard.reset_allowed(quiet));
+  quiet.last_voltage=1250;
+  assert(guard.reset_allowed(quiet));
+  quiet.amps=0.3f;
+  assert(!guard.reset_allowed(quiet));
+  guard.latch(UINT32_MAX-300);
+  assert(guard.reset_allowed({200,50,100,0,24,true}));
+  assert(!guard.reset_allowed({200,50,UINT32_MAX-400,0,24,true}));
+  Fake io;
+  assert(guard.prepare(io));
+  io.r[1]=128; // hidden by input configuration on bit 7
+  assert(!guard.verify(io,false));
+  puts("PASS: reset freshness, holdoff, rollover and output register corruption");
   puts("PASS: 63 staggered startups, 4096 mask transitions, feedback, bus errors, wraparound and invalid samples");
 }
