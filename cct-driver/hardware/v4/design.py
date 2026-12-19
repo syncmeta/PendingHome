@@ -1,0 +1,113 @@
+"""Generate a standalone design study. Run in a scratch copy, overwrites placement."""
+import pcbnew as k,os,re,uuid,csv,gc
+from pathlib import Path
+gc.disable()
+board=k.BOARD()
+board.SetCopperLayerCount(4)
+mm=k.FromMM
+def vector(x,y):
+    return k.VECTOR2I(mm(float(x)),mm(float(y)))
+def net(name):
+    item=board.FindNet(name)
+    if not item:
+        item=k.NETINFO_ITEM(board,name)
+        board.Add(item)
+    return item
+def uid():
+    return str(uuid.uuid4())
+libs={}
+instances=[]
+rows=[]
+G='GND'
+V='V3P3'
+res='Resistor_SMD:R_0603_1608Metric'
+cap='Capacitor_SMD:C_0603_1608Metric'
+tp='TestPoint:TestPoint_Pad_D1.5mm'
+so='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm'
+def prop(name,val,x,y):
+    return f'(property "{name}" "{val}" (at {x} {y} 0) (effects (font (size 1.1 1.1))))'
+def add(ref,val,foot,x,y,nets,sx,sy,names=None):
+    lib,fn=foot.split(':')
+    fp=k.FootprintLoad(str(Path('../kicad-lib/cct.pretty').resolve()) if lib=='cct' else '/usr/share/kicad/footprints/'+lib+'.pretty',fn)
+    assert fp,foot
+    fp.SetFPID(k.LIB_ID(lib,fn))
+    fp.SetReference(ref)
+    fp.SetValue(val)
+    fp.SetPosition(vector(x,y))
+    board.Add(fp)
+    if ref.startswith("TP"):fp.SetExcludedFromBOM(False)
+    fp.Reference().SetTextSize(vector(.68,.68))
+    fp.Reference().SetTextThickness(mm(.11))
+    fp.Reference().SetLayer(k.F_Fab)
+    fp.Value().SetVisible(False)
+    numbers=set()
+    for pad in fp.Pads():
+        if pad.GetNumber():
+            i=int(pad.GetNumber())
+            numbers.add(i)
+            if nets[i-1]:
+                pad.SetNet(net(nets[i-1]))
+    assert numbers==set(range(1,len(nets)+1)),ref
+    names=names or [str(i+1) for i in range(len(nets))]
+    kind=re.sub('[0-9]','',ref)+str(len(nets))+'_'+re.sub('[^a-zA-Z0-9]','',val)
+    key='PH:NEW'+kind
+    half=(len(nets)+1)//2
+    height=half*2.54
+    symbol=[f'(symbol "{key}" (in_bom yes) (on_board yes)',prop('Reference',kind,0,3),prop('Value',val,0,-height),f'(symbol "NEW{kind}_1_1" (rectangle (start -8 1.27) (end 8 {-height+1.27}) (stroke (width 0.25) (type default)) (fill (type background)))']
+    inst_id=uid()
+    inst=[f'(symbol (lib_id "{key}") (at {sx} {sy} 0) (unit 1) (in_bom yes) (on_board yes) (uuid "{inst_id}")',prop('Reference',ref,sx,sy-2.7),prop('Value',val,sx,sy+height+.25),f'(property "Footprint" "{foot}" (at {sx} {sy} 0) (effects (font (size 1 1)) hide))']
+    for i,(name,node) in enumerate(zip(names,nets)):
+        left=i<half
+        dx=-10.16 if left else 10.16
+        dy=(i if left else i-half)*2.54
+        symbol.append(f'(pin passive line (at {dx} {-dy} {0 if left else 180}) (length 2.54) (name "{name}" (effects (font (size 0.85 0.85)))) (number "{i+1}" (effects (font (size 0.8 0.8)))))')
+        inst.append(f'(pin "{i+1}" (uuid "{uid()}"))')
+        pos=f'{sx+dx:.2f} {sy+dy:.2f}'
+        if node:
+            instances.append(f'(global_label "{node}" (shape passive) (at {pos} {180 if left else 0}) (effects (font (size 1 1)) (justify left)) (uuid "{uid()}"))')
+        else:
+            instances.append(f'(no_connect (at {pos}) (uuid "{uid()}"))')
+    libs[key]='\n'.join(symbol)+'))'
+    instances.append('\n'.join(inst)+')')
+    rows.append([ref,val,foot,x,y,*[s or 'NC' for s in nets]])
+for a,b in zip([(0,0),(150,0),(150,120),(0,120)],[(150,0),(150,120),(0,120),(0,0)]):
+ t=k.PCB_SHAPE(board);t.SetShape(k.SHAPE_T_SEGMENT);t.SetLayer(k.Edge_Cuts);t.SetStart(vector(*a));t.SetEnd(vector(*b));t.SetWidth(50000);board.Add(t)
+t14='Package_SO:TSSOP-14_4.4x5mm_P0.65mm'
+for i in range(1,7):
+ x=15+24*(i-1)
+ sy=25.4
+ def put(ref,val,foot,dx,y,nodes,pins=None):
+  global sy
+  nodes=[s.replace('@',str(i)) for s in nodes.split()]
+  add(ref,val,foot,x+dx,y,nodes,76.2+127*(i-1),sy,pins.split() if pins else None)
+  sy+=30.48 if len(nodes)>4 else 12.7
+ put(f'F{i}','DC_FUSE_TBD','Fuse:Fuse_1812_4532Metric',0,45,'BUS24 F@')
+ put(f'U{i}','TPS42S40BQ-TSAR-S','Package_SO:TSSOP-14-1EP_4.4x5mm_P0.65mm',0,55,'GND GND ON@ GND OUT@ OUT@ OUT@ F@ F@ F@ GND ON@ ICL@ CS@ GND','NC GND IN NC OUT OUT OUT VS VS VS NC DEN ICL CS EP')
+ put(f'C{i}','100n 100V','Capacitor_SMD:C_0805_2012Metric',5.7,56,'F@ GND')
+ put(f'D{i}','SS36','Diode_SMD:D_SMB',-4,61.5,'OUT@ GND')
+ for j,(val,dx,y,nodes) in enumerate([('706R 0.1%',6,53,'ICL@ GND'),('510R 1%',6,50,'CS@ GND'),('10k 0.1%',6,60,'CS@ MON@'),('10k 0.1%',6,62,'MON@ GND'),('10k',-6,53,'ON@ GND'),('10k',-6,65,'CLR@ V3P3'),('10k',-6,68,'REQ@ GND')]):
+  put(f'R{i*10+j}',val,res,dx,y,nodes)
+ for j,side in enumerate(('CW','WW')):
+  dx=5.6*(2*j-1)
+  put(f'Q{2*i-1+j}','NMOS60V_TBD','Package_TO_SOT_SMD:TO-252-2',dx,97,f'{side}G@ {side}@ GND','G D S')
+  put(f'R{100+2*i+j}','100R',res,dx,88,f'{side}PWM@ {side}G@')
+  put(f'R{120+2*i+j}','10k',res,dx,90,f'{side}G@ GND')
+  put(f'D{10+2*i+j}','SS36','Diode_SMD:D_SMB',dx,104,f'OUT@ {side}@')
+ put(f'J{i}','KF2EDGV','cct:CONN-TH_3P-P3.81_KF2EDGV-3.81-3P',0,112,'OUT@ CW@ WW@')
+ if i%2:
+  j=i+1
+  put(f'U{10+i}','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',12,65,f'CLR@ MON@ REF1V8 GND REF1V8 MON{j} CLR{j} V5','O1 M1 P1 GND P2 M2 O2 VCC')
+  put(f'U{20+i}','74HC74',t14,12,74,f'CLR@ V3P3 REARM V3P3 OK@ TRIP@ GND TRIP{j} OK{j} V3P3 REARM V3P3 CLR{j} V3P3','CLR1 D1 CLK1 PRE1 Q1 NQ1 GND NQ2 Q2 PRE2 CLK2 D2 CLR2 VCC')
+  put(f'U{30+i}','74LVC08',t14,12,82,f'OK@ REQ@ GO@ GO@ SAFE ON@ GND ON{j} SAFE GO{j} GO{j} REQ{j} OK{j} V3P3','A1 B1 Y1 A2 B2 Y2 GND Y3 A3 B3 Y4 A4 B4 VCC')
+  for m,y in enumerate([65,74,82]):
+   put(f'C{10*i+m}','100n',cap,12 if m==0 else 18,61 if m==0 else y,('V5' if m==0 else 'V3P3')+' GND')
+ for j,node in enumerate(['CWPWM','WWPWM','TRIP','REQ']):
+  put(f'TP{10*i+j}',node,tp,4*j-6,38,node+'@')
+for i,node in enumerate(['SAFE','REARM','REF1V8','V3P3','V5','GND','BUS24']):
+ add(f'TP{100+i}',node,tp,60+i*5,31,[node],76.2+101.6*i,495.3)
+with open('channels.csv' ,'w') as f:csv.writer(f,lineterminator='\n').writerows(rows)
+lib='\n'.join(libs.values())
+Path('PH.kicad_sym').write_text('(kicad_symbol_lib (version 20231120) (generator "PH")\n'+lib.replace('"PH:','"')+')')
+Path('power4.kicad_sch').write_text('(kicad_sch (version 20231120) (generator "PH") (uuid "'+uid()+'") (paper "A0") (lib_symbols '+lib+')\n'+'\n'.join(instances)+')')
+k.SaveBoard('power4.kicad_pcb',board)
+os._exit(0)
