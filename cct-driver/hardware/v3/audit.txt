@@ -1,0 +1,19 @@
+Unfinished connections 601
+CH1_CW_G mm to end resistor, then gate 28.99 8.26
+CH1_WW_G mm to end resistor, then gate 44.34 23.75
+CH2_CW_G mm to end resistor, then gate 25.9 8.26
+CH2_WW_G mm to end resistor, then gate 29.65 8.16
+CH3_CW_G mm to end resistor, then gate 28.34 8.26
+CH3_WW_G mm to end resistor, then gate 24.59 8.16
+CH4_CW_G mm to end resistor, then gate 43.04 8.26
+CH4_WW_G mm to end resistor, then gate 27.69 8.16
+CH5_CW_G mm to end resistor, then gate 23.79 8.26
+CH5_WW_G mm to end resistor, then gate 28.34 8.16
+CH6_CW_G mm to end resistor, then gate 29.64 8.26
+CH6_WW_G mm to end resistor, then gate 24.49 8.16
+limit A 3.078192434628078 3.9821289821289825
+breaker A 5.077430820005078 8.417508417508419
+fault ms 2.8875 6.521428571428572
+insertion ms 49.5 152.16666666666669
+12A total, 2A per branch, shunt W each 0.0624
+26V short, approximate PLIM W per eq7 18.238856015779096

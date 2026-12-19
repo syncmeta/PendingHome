@@ -1,0 +1,141 @@
+(footprint "R2512"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -4 0)
+		(layer "F.SilkS")
+		(uuid "d0eaf630-045c-4432-9152-7d4d51c7f8b0")
+		(effects
+			(font
+				(size 0.7 0.7)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Value" "R2512"
+		(at 0 4 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2e89a6ce-e9a8-4c9f-9749-5e7f79bb86da")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "4a0fabf5-386e-44fa-b808-d0a64efe6398")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ea225169-0204-49d8-913d-14d2659fb042")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "LCSC Part" "C500614"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "0cc0d011-fa90-4a12-bb9b-93dbf3ef25f0")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_line
+		(start -3.15 -1.6)
+		(end 3.15 -1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "efc79d54-1c56-44b4-b009-93536299c3b2")
+	)
+	(fp_line
+		(start -3.15 1.6)
+		(end -3.15 -1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "a0ce6223-1b64-4bd1-a36d-3c7db7e12f9a")
+	)
+	(fp_line
+		(start 3.15 -1.6)
+		(end 3.15 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "9229820b-2399-4d4a-b399-5f689131bc61")
+	)
+	(fp_line
+		(start 3.15 1.6)
+		(end -3.15 1.6)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "8d046a4a-cc05-4a77-ad68-60ccb11bea92")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "ffdd67ea-ae31-4705-bcd7-b3085a77303a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -3.07 0)
+		(size 1.283 3.456)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "8e123a80-21d4-47a2-8214-c4a6b27c3c24")
+	)
+	(pad "2" smd rect
+		(at 3.07 0)
+		(size 1.283 3.456)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "26f39936-0487-4920-9005-ba9daf1f1154")
+	)
+	(embedded_fonts no)
+	(model "hardware/kicad-lib/cct.3dshapes/R2512_L6.3-W3.2-H0.6.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
