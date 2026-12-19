@@ -1,0 +1,4 @@
+PASS: 4096 mask transitions, feedback, bus errors, wraparound and invalid samples
+INFO ESPHome 2026.7.4
+INFO Build Info: config_hash=0xaefdcae1 build_time_str=2026-12-19 14:35:09 +0800
+INFO Successfully compiled program.

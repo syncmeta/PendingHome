@@ -1,0 +1,11 @@
+Found 0 violations
+Found 0 unconnected items
+Found 0 schematic parity issues
+match 913 4 0
+L1 [('1', 'SW_NODE'), ('2', 'V5_BUCK')]
+pads Counter({1: 938, 0: 43})
+widths [('V24_IN', 3.0), ('V24_FUSED', 1.0), ('V24_PROT', 0.2), ('CH1_VOUT', 0.2)]
+vias 859
+passed
+Counter({'T1': 63, 'T2': 4})
+Verified six branch gates, feedback pins, SW layer, and drill list.

@@ -1,0 +1,60 @@
+#pragma once
+
+#include <cmath>
+#include <cstdint>
+
+namespace cct22 {
+
+struct Sample {
+  uint32_t now;
+  uint32_t last_current;
+  uint32_t last_voltage;
+  float amps;
+  float volts;
+  bool monitor_ok;
+
+  bool valid() const {
+    return monitor_ok && last_current && last_voltage && now - last_current < 3000 &&
+           now - last_voltage < 3000 && std::isfinite(amps) && amps > -0.3f &&
+           volts >= 21.0f && volts <= 26.0f;
+  }
+};
+
+// TCA9534 P0..5 drive independent AND inputs. P6 = LOAD_EN, P7 = CLR_N.
+// The separate MCU ARM pin must always drop even if I2C fails.
+struct Bank {
+  uint8_t mask = 0;
+  uint32_t enabled_at[6]{};
+  float duty[12]{};
+  static constexpr uint8_t address = 0x20;
+  template<class Bus> bool put(Bus &bus, uint8_t reg, uint8_t value) {
+    uint8_t packet[]{reg, value};
+    return bus.write(address, packet, 2) == 0;
+  }
+  template<class Bus> bool expect(Bus &bus, uint8_t reg, uint8_t value) {
+    uint8_t data{};
+    return bus.write_readv(address, &reg, 1, &data, 1) == 0 && data == value;
+  }
+  template<class Bus> bool verify(Bus &bus, bool armed) {
+    return expect(bus, 3, 0xc0) && expect(bus, 2, 0) &&
+           expect(bus, 0, (armed ? 0xc0 : 0x80) | mask);
+  }
+  template<class Bus> bool prepare(Bus &bus) {
+    mask = 0;
+    return put(bus, 1, 0) && put(bus, 2, 0) && put(bus, 3, 0xc0) && verify(bus, false);
+  }
+  template<class Bus> bool select(Bus &bus, uint8_t wanted, uint32_t now) {
+    if (wanted & 0xc0) return false;
+    if (wanted == mask) return true;
+    if (!put(bus, 1, wanted)) return false;
+    for (int i = 0; i < 6; ++i)
+      if ((wanted & ~mask) & (1 << i)) enabled_at[i] = now;
+    mask = wanted;
+    return verify(bus, true);
+  }
+  bool ready(int i, uint32_t now) const {
+    return (mask & (1 << i)) && now - enabled_at[i] >= 250;
+  }
+};
+inline Bank bank;
+}  // namespace cct22
