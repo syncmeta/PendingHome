@@ -11,10 +11,10 @@ def pour(net,layer,points):
  for x,y in points:poly.Append(mm(float(x)),mm(float(y)))
  z.SetOutline(poly);poly.thisown=False;b.Add(z)
 def plane(n,layer,x,y,u,v):pour(n,layer,[(x,y),(u,y),(u,v),(x,v)])
-plane('GND',k.In1_Cu,1,-45,149,124)
+plane('GND',k.In1_Cu,1,-45,149,117)
 plane('BUS24',k.In2_Cu,1,10,149,47)
 plane('V3P3',k.In2_Cu,1,-45,149,9)
-plane('V5',k.In2_Cu,1,48,149,121)
+plane('V5',k.In2_Cu,1,48,149,117)
 # Feed converter and logic from the lower V5 plane through a separate B.Cu feeder.
 # VIN_RAW, AFUSE, FUSED24 and VIN24 are separate polygons.
 pour('VIN_RAW',k.F_Cu,[(6,-38),(25,-38),(25,-32),(17,-32),(14,-29),(14,-23),(6,-23)])
@@ -25,7 +25,7 @@ plane('VIN24',k.F_Cu,13,1,20,8)
 plane('VIN24',k.F_Cu,1,16,9,23)
 plane('BUS24',k.F_Cu,10,10,20,22)
 # Replay frozen verified geometry only with matching component placement.
-if hashlib.sha256(open('channels.csv','rb').read()).hexdigest()!='8b05ea079e20bf2b870d2151207b82907251fa453a14c37af85ad9e62bc080aa':
+if hashlib.sha256(open('channels.csv','rb').read()).hexdigest()!='fce8bacee3f595415e952fa6bc88f7fac9cf3adf88857abc717d894d71fa6009':
  raise SystemExit("Netlist or placement changed. Re-route before replay.")
 with open('tracks.csv') as f:
  rows=csv.reader(f)

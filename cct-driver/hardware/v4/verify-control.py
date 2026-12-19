@@ -35,3 +35,18 @@ assert nets['U80']==['BOOT5','FUSED24','EN5','RT5','FB5','COMP5','GND','SW5','GN
 assert nets['U81']==['GND','V3P3','V5']
 print('PASS R6 input path, expander, safety and 12 PWM pin maps')
 print('5 V nominal',0.8*(1+97.6/18.2))
+
+# The 23 former placeholders and the linked regulator change.
+import csv
+with open('channels.csv') as f:
+    values={r[0]:r[1].replace('_TR','/TR') for r in csv.reader(f)}
+seen=set()
+with open('selection.csv') as f:
+    for row in csv.DictReader(f):
+        for ref in row['位号'].split():
+            assert ref not in seen and values[ref]==row['设计值'],ref
+            seen.add(ref)
+assert len(seen)==24 and 'U81' in seen
+assert not any('TBD' in v for v in values.values())
+assert values['C504']==values['C505']==values['C509']
+print('PASS selection vs design (not procurement approval)')

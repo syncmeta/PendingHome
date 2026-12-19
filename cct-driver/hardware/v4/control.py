@@ -11,25 +11,25 @@ sot='Package_TO_SOT_SMD:'
 c8='Capacitor_SMD:C_0805_2012Metric'
 c12='Capacitor_SMD:C_1210_3225Metric'
 control('J80','KF7.62-2P','cct:CONN-TH_KF7.62-2P',18,-35,'VIN_RAW GND')
-control('F80','ATO_DC_TBD','cct:FUSE-TH_4P-L19.8-W6.7_3557-2',17,-27,'VIN_RAW AFUSE')
-control('Q80','PMOS60V_TBD',sot+'TO-263-2',14,-15,'REV_G AFUSE FUSED24','G D S')
+control('F80','3557-2 + 0287015.PXCN','cct:FUSE-TH_4P-L19.8-W6.7_3557-2',17,-27,'VIN_RAW AFUSE')
+control('Q80','IPB180P06P3-07',sot+'TO-263-2',14,-15,'REV_G AFUSE FUSED24','G D S')
 control('D80','BZT52C12','Diode_SMD:D_SOD-123',26,-17,'FUSED24 REV_G','K A')
 control('R500','10k',res,26,-13,'REV_G GND')
-control('D81','TVS_DC_TBD','Diode_SMD:D_SMC',34,-22,'FUSED24 GND','K A')
+control('D81','SMCJ26A','Diode_SMD:D_SMC',34,-22,'FUSED24 GND','K A')
 control('C500','100u 50V','Capacitor_SMD:CP_Elec_8x10.5',35,-11,'FUSED24 GND','P N')
 control('U80','TPS54360B','Board:BuckEP',52,-23,'BOOT5 FUSED24 EN5 RT5 FB5 COMP5 GND SW5 GND','BOOT VIN EN RT FB COMP GND SW EP')
-control('L80','33uH_TBD','cct:IND-SMD_L12.3-W12.3',65,-29,'SW5 V5')
+control('L80','SMDRI127-330MT','cct:IND-SMD_L12.3-W12.3',65,-29,'SW5 V5')
 control('D82','SS36B','Diode_SMD:D_SMB',52,-31,'SW5 GND','K A')
 for j,(value,fp,x,y,ns) in enumerate([
  ('1u 100V',c12,46,-21,'FUSED24 GND'),('1u 100V',c12,46,-17,'FUSED24 GND'),
  ('100n',cap,47,-26,'BOOT5 SW5'),('22u 16V',c12,75,-30,'V5 GND'),
  ('22u 16V',c12,75,-26,'V5 GND'),('33n',cap,59,-9,'RC5 GND'),
  ('120p',cap,55,-9,'COMP5 GND'),('10u 10V',c8,77,-20,'V5 GND'),
- ('22u 10V ESR_TBD',c12,92,-20,'V3P3 GND')]):
+ ('22u 16V',c12,92,-20,'V3P3 GND')]):
  control('C'+str(501+j),value,fp,x,y,ns)
 for j,(v,ns) in enumerate([('200k','RT5 GND'),('590k','FUSED24 EN5'),('40k2','EN5 GND'),('97k6','V5 FB5'),('18k2','FB5 GND'),('4k75','COMP5 RC5')]):
  control('R'+str(501+j),v,res,47+4*(j%3),-14+3*(j//3),ns)
-control('U81','AMS1117-3.3',sot+'SOT-223-3_TabPin2',85,-20,'GND V3P3 V5','GND OUT IN')
+control('U81','TLV1117LV33DCYR',sot+'SOT-223-3_TabPin2',85,-20,'GND V3P3 V5','GND OUT IN')
 control('U82','TCA9535','Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm',87,-8,
  ' GND GND REQ1 REQ2 REQ3 REQ4 REQ5 REQ6   GND TRIP1 TRIP2 TRIP3 TRIP4 TRIP5 TRIP6 SAFE MAIN_EN GND SCL SDA V3P3',
  'INT A1 A2 P00 P01 P02 P03 P04 P05 P06 P07 GND P10 P11 P12 P13 P14 P15 P16 P17 A0 SCL SDA VDD')
@@ -54,11 +54,11 @@ for j,node in enumerate(['ARM_IN','RESET_IN']):
 control('R522','10k',res,140,-5,'RUN_IN GND')
 control('U85','74LVC1G08',sot+'SOT-23-5',132,-5,'RUN_IN POR_OK GND RUN_OK V3P3','A B GND Y VCC')
 control('C517','100n',cap,127,-5,'V3P3 GND')
-control('U86','RESET_OD_3V0_TBD',sot+'SOT-23',118,-9,'GND POR_OK V3P3','GND RESET_N VCC')
+control('U86','SGM803B-TXN3LG_TR',sot+'SOT-23',118,-9,'GND POR_OK V3P3','GND RESET_N VCC')
 control('R523','10k',res,123,-9,'V3P3 POR_OK')
 control('C518','100n',cap,113,-9,'V3P3 GND')
 control('R524','10k',res,139,-9,'RUN_CMD GND')
-for j,(x,y) in enumerate([(4,-41),(146,-23),(4,120),(146,120)]):
+for j,(x,y) in enumerate([(4,-41),(146,-23),(4,114),(146,114)]):
  fp=k.FootprintLoad('/usr/share/kicad/footprints/MountingHole.pretty','MountingHole_3.2mm_M3')
  fp.SetReference('H'+str(j+1))
  fp.SetFPID(k.LIB_ID('MountingHole','MountingHole_3.2mm_M3'))

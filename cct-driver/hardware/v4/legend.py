@@ -12,12 +12,12 @@ def label(text,x,y,size=1):
 for j in range(6):
  x=15+j*24
  for dx,name in [(-3.81,'+'),(0,'CW'),(3.81,'WW')]:
-  label(name,x+dx,118.8)
- label(f'CH {j+1}',x,122,1.25)
+  label(name,x+dx,117.1)
+ label(f'CH {j+1}',x+9,111,.85)
  label(f'F{j+1}',x-6,45,.85)
 label('GND',14,-31.6,.8)
 label('+24',22,-31.6,.8)
-label('CCT V4  |  EVT ONLY',57,-42,1.4)
+label('CCT V4.1  |  EVT ONLY',57,-42,1.4)
 label('NO MAINS',81,-42,1)
 label('WALL',90,-38)
 for j,t in enumerate(['G','1','2','3','4']):label(t,94,-42+2.54*j,.8)

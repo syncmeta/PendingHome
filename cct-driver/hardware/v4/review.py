@@ -18,7 +18,7 @@ for group,name in [(smd,'smt'),(manual,'manual')]:
   w.writerow(['Comment','Designator','Footprint','LCSC Part #'])
   for r in parts:
    refs=sorted(group.intersection(r['位号'].split()))
-   if refs:w.writerow([r['型号'] or r['设计值'].replace('SGM48524AXS8G_TR','SGM48524AXS8G/TR'),','.join(refs),r['封装'],r['国内候选编号']])
+   if refs:w.writerow([r['型号'] or r['设计值'].replace('_TR','/TR'),','.join(refs),r['封装'],r['国内候选编号']])
 with (d/'smt-cpl-review.csv').open('w',encoding='utf-8-sig') as f:
  w=csv.writer(f,lineterminator='\n')
  w.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])

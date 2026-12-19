@@ -73,7 +73,7 @@ def add(ref,val,foot,x,y,nets,sx,sy,names=None):
     libs[key]='\n'.join(symbol)+'))'
     instances.append('\n'.join(inst)+')')
     rows.append([ref,val,foot,x,y,*[s or 'NC' for s in nets]])
-for a,b in zip([(0,-46),(150,-46),(150,125),(0,125)],[(150,-46),(150,125),(0,125),(0,-46)]):
+for a,b in zip([(0,-46),(150,-46),(150,118),(0,118)],[(150,-46),(150,118),(0,118),(0,-46)]):
  t=k.PCB_SHAPE(board);t.SetShape(k.SHAPE_T_SEGMENT);t.SetLayer(k.Edge_Cuts);t.SetStart(vector(*a));t.SetEnd(vector(*b));t.SetWidth(50000);board.Add(t)
 t14='Package_SO:TSSOP-14_4.4x5mm_P0.65mm'
 for i in range(1,7):
@@ -84,7 +84,7 @@ for i in range(1,7):
   nodes=[s.replace('@',str(i)) for s in nodes.split()]
   add(ref,val,foot,x+dx,y,nodes,76.2+127*(i-1),sy,pins.split() if pins else None)
   sy+=30.48 if len(nodes)>4 else 12.7
- put(f'F{i}','DC_FUSE_TBD','Fuse:Fuse_1812_4532Metric',0,45,'BUS24 F@')
+ put(f'F{i}','0451004.MRL','Board:Nano2',0,45,'BUS24 F@')
  put(f'U{i}','TPS42S40BQ-TSAR-S','Package_SO:TSSOP-14-1EP_4.4x5mm_P0.65mm',0,55,'GND GND ON@ GND OUT@ OUT@ OUT@ F@ F@ F@ GND ON@ ICL@ CS@ GND','NC GND IN NC OUT OUT OUT VS VS VS NC DEN ICL CS EP')
  put(f'C{i}','100n 100V','Capacitor_SMD:C_0805_2012Metric',5.7,56,'F@ GND')
  put(f'D{i}','SS36B','Diode_SMD:D_SMB',-4,61.5,'OUT@ GND')
@@ -103,7 +103,7 @@ for i in range(1,7):
  put(f'J{i}','KF2EDGV','cct:CONN-TH_3P-P3.81_KF2EDGV-3.81-3P',0,112,'OUT@ CW@ WW@')
  if i%2:
   j=i+1
-  put(f'U{10+i}','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',12,65,f'CLR@ MON@ REF1V8 GND REF1V8 MON{j} CLR{j} V5','O1 M1 P1 GND P2 M2 O2 VCC')
+  put(f'U{10+i}','LMV393IDGKR','Package_SO:TSSOP-8_3x3mm_P0.65mm',12,65,f'CLR@ MON@ REF1V8 GND REF1V8 MON{j} CLR{j} V5','O1 M1 P1 GND P2 M2 O2 VCC')
   put(f'U{20+i}','74HC74',t14,12,74,f'CLR@ IDLE@ REARM V3P3 OK@ TRIP@ GND TRIP{j} OK{j} V3P3 REARM IDLE{j} CLR{j} V3P3','CLR1 D1 CLK1 PRE1 Q1 NQ1 GND NQ2 Q2 PRE2 CLK2 D2 CLR2 VCC')
   put(f'U{30+i}','74LVC08',t14,12,82,f'OK@ REQ@ GO@ GO@ SAFE ON@ GND ON{j} SAFE GO{j} GO{j} REQ{j} OK{j} V3P3','A1 B1 Y1 A2 B2 Y2 GND Y3 A3 B3 Y4 A4 B4 VCC')
   for m,y in enumerate([65,74,82]):
@@ -124,14 +124,14 @@ def master(ref,value,foot,x,y,nodes,pins=None):
  idx=len(rows)-base
  add(ref,value,foot,x,y,nodes.split(' '),812.8+76.2*(idx%5),25.4+33.02*(idx//5),pins.split() if pins else None)
 base=len(rows)
-master('Q50','PMOS60V_TBD','Package_TO_SOT_SMD:TO-263-2',13,16,'PGATE BUS24 VIN24','G D S')
-master('Q51','NPN60V_TBD','Package_TO_SOT_SMD:SOT-23',37,18,'BASE GND SINK','B E C')
+master('Q50','IPB180P06P3-07','Package_TO_SOT_SMD:TO-263-2',13,16,'PGATE BUS24 VIN24','G D S')
+master('Q51','MMBT5551','Package_TO_SOT_SMD:SOT-23',37,18,'BASE GND SINK','B E C')
 master('D50','BZT52C12','Diode_SMD:D_SOD-123',24,10,'VIN24 PGATE','K A')
 master('R210','4k7',res,24,14,'VIN24 PGATE')
 master('R211','2k2 1W','Resistor_SMD:R_2512_6332Metric',27,19,'PGATE SINK')
 master('R212','2k2',res,38,13,'MAIN_EN BASE')
 master('R213','47k',res,38,23,'BASE GND')
-master('U50','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',51,14,'WIN REF1V8 UV GND REF1V8 OV WIN V5','O1 M1 P1 GND P2 M2 O2 VCC')
+master('U50','LMV393IDGKR','Package_SO:TSSOP-8_3x3mm_P0.65mm',51,14,'WIN REF1V8 UV GND REF1V8 OV WIN V5','O1 M1 P1 GND P2 M2 O2 VCC')
 for j,(v,ns) in enumerate([('110k','VIN24 UV'),('10k','UV GND'),('140k','VIN24 OV'),('10k','OV GND')]):
  master('R'+str(214+j),v+' 0.1%',res,46+5*(j%2),5+3*(j//2),ns)
 master('R218','10k',res,51,21,'WIN V3P3')
@@ -147,7 +147,7 @@ for j,node in enumerate(['RAIL_OK','WD_OK','TEMP_OK','RUN_OK','MASTER_ARM','WIN'
 master('R230','RLP25FEGR002','Resistor_SMD:R_2512_6332Metric',13,4,'FUSED24 VIN24')
 master('U53','TPA191A2-SC6R','Package_TO_SOT_SMD:SOT-363_SC-70-6',25,4,'GND GND V5 FUSED24 VIN24 ISUM','REF GND VS INP INM OUT')
 master('C253','100n',cap,29,4,'V5 GND')
-master('U54','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',37,6,'WIN ISUM IREF GND IREF ISUM OC_OK V5','O1 M1 P1 GND P2 M2 O2 VCC')
+master('U54','LMV393IDGKR','Package_SO:TSSOP-8_3x3mm_P0.65mm',37,6,'WIN ISUM IREF GND IREF ISUM OC_OK V5','O1 M1 P1 GND P2 M2 O2 VCC')
 master('C254','100n',cap,42,5,'V5 GND')
 master('R231','10k 0.1%',res,32,9,'REF1V8 IREF')
 master('R232','30k 0.1%',res,37,10,'IREF GND')
@@ -169,18 +169,18 @@ for j,key in enumerate(['ISUM','IREF','OC_OK','MAIN_CLR','MAIN_EN','HEART']):
 #R5
 # Low-voltage quad open-drain comparators. Outputs share a pull-up at the source.
 quad='O2 O1 VCC M1 P1 M2 P2 M3 P3 M4 P4 GND O4 O3'
-master('U70','LMV339_3V3_TBD',t14,120,28,
+master('U70','LMV339IPWR',t14,120,28,
        'RAIL_OK RAIL_OK V3P3 VMON S5 VMON S33 VMON S18L S18H VMON GND RAIL_OK RAIL_OK',quad)
-master('U71','LMV339_3V3_TBD',t14,37,30,
+master('U71','LMV339IPWR',t14,37,30,
        'TEMP_OK TEMP_OK V3P3 THOT TMAIN TMAIN TOPEN THOT TBANK TBANK TOPEN GND TEMP_OK TEMP_OK',quad)
 for j,(x,y,node) in enumerate([(126,26,'RAIL_OK'),(43,28,'TEMP_OK')]):
  master('C'+str(270+j),'100n',cap,x,y,'V3P3 GND')
  master('R'+str(400+j),'2k2',res,x,y+3,'V3P3 '+node)
 # Separate monitor reference and adjustable 1.8 V shunt.
 for j,(x,y,cathode,a) in enumerate([(24,28,'VMON','VMON'),(142,26,'REF1V8','FB18')]):
- master('U'+str(72+j),'SHUNT_1V24_TBD','Package_TO_SOT_SMD:SOT-23',x,y,a+' GND '+cathode,'REF A K')
- master('R'+str(402+j),'680R',res,x,y-4,'V3P3 '+cathode)
-for j,(top,rail,key) in enumerate([('27k4','V5','S5'),('15k','V3P3','S33'),('3k83','REF1V8','S18L'),('5k23','REF1V8','S18H'),('4k53','REF1V8','FB18')]):
+ master('U'+str(72+j),'SGM431VBXN3LG_TR','Package_TO_SOT_SMD:SOT-23',x,y,a+' '+cathode+' GND','REF K A')
+ master('R'+str(402+j),'150R',res,x,y-4,'V3P3 '+cathode)
+for j,(top,rail,key) in enumerate([('28k0','V5','S5'),('15k','V3P3','S33'),('3k83','REF1V8','S18L'),('5k23','REF1V8','S18H'),('4k53','REF1V8','FB18')]):
  x=128+4*j
  master('R'+str(410+2*j),top+' 0.1%',res,x,32,rail+' '+key)
  master('R'+str(411+2*j),'10k 0.1%',res,x,35,key+' GND')

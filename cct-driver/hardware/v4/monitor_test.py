@@ -23,15 +23,18 @@ for j,k in enumerate(['RAIL_OK','TEMP_OK']):
     assert all(pins[i]==k for i in (0,1,12,13))
     assert pins[2]=='V3P3' and pins[11]=='GND'
 for j,key in enumerate(['S5','S33','S18L','S18H']):
-    vals=[(1.24*(1+.01*a)+.007*b)*(1+tol(resistor(410+j*2),c)/tol(resistor(411+j*2),d))
+    vals=[((1.24+.015*a)+.009*b)*(1+tol(resistor(410+j*2),c)/tol(resistor(411+j*2),d))+b*400e-9*tol(resistor(410+j*2),c)
           for a,b,c,d in corners(4)]
     print(key,'V',*band(vals))
-    assert (max(vals)<[5,3.3,1.782][j] if j<3 else min(vals)>1.818)
+    assert (max(vals)<[4.8355,3.3,1.764][j] if j<3 else min(vals)>1.836)
 def thermal(open_limit):
     temps=[]
     for a,b,c,d,e,f,g,h in corners(8):
         x,y,z=[tol(resistor(420+k),sign) for k,sign in enumerate((a,b,c))]
-        frac=((y+z) if open_limit else z)/(x+y+z)+d*.007/(1.24*(1+.01*e))
+        # Two loads at each NTC and threshold. Bound ladder coupling by its driving impedance.
+        rth=(x*(y+z) if open_limit else (x+y)*z)/(x+y+z)
+        error=.009+400e-9*(2*tol(resistor(423),f)+4*rth)
+        frac=((y+z) if open_limit else z)/(x+y+z)+d*error/((1.24+.015*e))
         assert 0<frac<1
         r=tol(resistor(423),f)*frac/(1-frac)
         temps.append(1/(1/298.15+log(r/(10000*(1+.01*g)))/(3950*(1+.01*h)))-273.15)
@@ -57,16 +60,16 @@ for a,b in product((0,.2,.82,1),repeat=2):
 print('PASS powered ideal comparator states')
 
 # REF1V8 error allocation, including feedback input current.
-assert net['U72']==['VMON','GND','VMON']
-assert net['U73']==['FB18','GND','REF1V8']
+assert net['U72']==['VMON','VMON','GND']
+assert net['U73']==['FB18','REF1V8','GND']
 assert net['R418']==['REF1V8','FB18'] and net['R419']==['FB18','GND']
 for j,node in enumerate(('TMAIN','TBANK')):
     assert net['TH'+str(j+1)]==[node,'GND']
     assert net['R'+str(423+j)]==['VMON',node]
-ref_limits=band([1.24*(1+.005*a)*(1+tol(resistor(418),b)/tol(resistor(419),c))
+ref_limits=band([(1.24+.015*a)*(1+tol(resistor(418),b)/tol(resistor(419),c))
                  +d*0.5e-6*tol(resistor(418),b) for a,b,c,d in corners(4)])
 print('conditional REF1V8 range V',*ref_limits)
-assert 1.782<=ref_limits[0]<=ref_limits[1]<=1.818
+assert 1.764<=ref_limits[0]<=ref_limits[1]<=1.836
 # Upon a rail/thermal failure, the permit chain must drop even with both clocks asserted.
 def latch(rails,temp,q,clock):
     p=net['U51']
@@ -79,12 +82,12 @@ for rails,temp in ((False,True),(True,False),(False,False)):
     assert not q and not latch(True,True,q,False) and latch(True,True,q,True)
 print('PASS conditional reference budget and permit recovery')
 # Simultaneous no-nuisance and guaranteed gate-drive feasibility.
-# Example supply 5 V +/-5%, actual VGS loss must be validated.
-max_ratio=(4.75/(1.24*1.01+.007)-1)*.999/1.001
-best_uv=(1.24*.99-.007)*(1+max_ratio*.999/1.001)
-print('maximum gate loss V at 4.75 V min supply, best ratio',best_uv-4.5)
+# Example supply 5.09 V +/-5%, actual VGS loss must be validated.
+max_ratio=(4.8355/(1.255+.009+.003)-1)*.999/1.001
+best_uv=(1.225-.009-.003)*(1+max_ratio*.999/1.001)
+print('maximum gate loss V at 4.8355 V min supply, best ratio',best_uv-4.5)
 print('current ratio static VGS allowance V',
-      (1.24*.99-.007)*(1+resistor(410)/resistor(411)*.999/1.001)-4.5)
+      (1.225-.009-.003)*(1+resistor(410)/resistor(411)*.999/1.001)-4.5)
 for loss in (.05,.10,.15):
-    min_ratio=((4.5+loss)/(1.24*.99-.007)-1)*1.001/.999
+    min_ratio=((4.5+loss)/(1.225-.009-.003)-1)*1.001/.999
     print('loss V, lower/upper resistor ratio, feasible',loss,min_ratio,max_ratio,min_ratio<max_ratio)

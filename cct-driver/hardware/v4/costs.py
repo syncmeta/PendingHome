@@ -3,7 +3,7 @@ from decimal import Decimal
 import csv,json,collections
 codes=dict(zip(['10k','4k7','KF2EDGV','BZT52C12','SS36B','RLP25FEGR002','UMW 20N06'],
                ['C25804','C23162','C441333','C19077410','C35490','C459679','C2890395']))
-codes.update({'100n': 'C14663', '10u 10V': 'C15850', '120p': 'C107035', '18k2': 'C22892', '1u X7R': 'C28323', '200k': 'C25811', '33n': 'C21117', '40k2': 'C12447', '4k75': 'C25972', '590k': 'C23208', 'AMS1117-3.3': 'C6186', 'ESP32-WROOM-32E': 'C701341', 'KF7.62-2P': 'C707824', 'TPS54360B': 'C524806', '33uH_TBD': 'C9400', '22u 16V': 'C309062'})
+codes.update({'100n': 'C14663', '10u 10V': 'C15850', '120p': 'C107035', '18k2': 'C22892', '1u X7R': 'C28323', '200k': 'C25811', '33n': 'C21117', '40k2': 'C12447', '4k75': 'C25972', '590k': 'C23208', 'ESP32-WROOM-32E': 'C701341', 'KF7.62-2P': 'C707824', 'TPS54360B': 'C524806', 'SMDRI127-330MT': 'C9400', '22u 16V': 'C309062'})
 catalog=json.load(open('cn-history.json'))
 groups=collections.defaultdict(list)
 for ref,val,fp,*_ in csv.reader(open('channels.csv')):

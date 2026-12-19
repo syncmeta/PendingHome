@@ -1,7 +1,7 @@
 """Screening only. No dynamic or semiconductor SOA model."""
 from itertools import product
 def trip(a,b,c,d,e,f):
-    v=1.8*(1+.01*a)+.005*b
+    v=1.8*(1+.02*a)+(.009+400e-9*5200)*b
     top,bot=10000*(1+.001*c),10000*(1+.001*d)
     return v*500*((1+top/bot)/(510*(1+.01*e))+1/bot)/(1+.03*f)
 t=[trip(*p) for p in product((-1,1),repeat=6)]
@@ -76,7 +76,7 @@ for bits in product((False,True),repeat=7):
     if not all(conditions):
         assert step(True,safe,False,True,False)==(False,False)
 for ratio in (11,14):
-    corners=[(1.8*(1+.01*a)+.005*b)*(1+ratio*(1+.001*c)/(1+.001*d))
+    corners=[(1.8*(1+.02*a)+.009*b)*(1+ratio*(1+.001*c)/(1+.001*d))+b*400e-9*ratio*10000*(1+.001*c)
              for a,b,c,d in product((-1,1),repeat=4)]
     print('window V',round(min(corners),3),round(max(corners),3))
 print('PASS 128 master latch cases')
@@ -102,7 +102,7 @@ for prev,edge,permit,oc_ok in product((False,True),repeat=4):
 amps=[]
 for a,b,c,d,e,f,g in product((-1,1),repeat=7):
     top,bot=10*(1+.001*a),30*(1+.001*b)
-    ref=1.8*(1+.01*c)*bot/(top+bot)+.005*d
+    ref=1.8*(1+.02*c)*bot/(top+bot)+(.009+2*400e-9*7510)*d
     amps.append((ref/(50*(1+.01*e))+.0006*f)/(.002*(1+.01*g)))
 print('sum current screen A',min(amps),max(amps))
 assert 4*3.063<min(amps)<max(amps)<5*load
