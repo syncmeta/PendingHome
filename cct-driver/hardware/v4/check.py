@@ -15,3 +15,44 @@ for duty in (2/load,1):
     w=load**2*duty*.166
     print('duty, W/channel, W/board switches, rise K',*(round(x,3) for x in (duty,w,6*w,w*32.95)))
 assert load<low<load*1.05 and low<min(t)<max(t)<high
+
+# Screen a hypothetical 4 A ceiling, not a guaranteed peak-current rating.
+r_min=2466*1.14/(4*.999)
+r_max=2466*.86/(load*1.05*1.001)
+print('conditional R bounds in ohms, min/max',r_min,r_max)
+assert r_min>r_max
+
+import csv
+with open('channels.csv') as f:
+    rows=list(csv.reader(f))
+nets={r[0]:r[5:] for r in rows}
+assert len(nets)==len(rows)
+assert nets['R201']==['SAFE','GND'] and nets['R202']==['REARM','GND']
+for i in range(1,7):
+    pair=i if i%2 else i-1
+    ff=nets[f'U{20+pair}']
+    gate=nets[f'U{30+pair}']
+    inv=nets['U40']
+    a,b=[(1,2),(3,4),(5,6),(9,8),(11,10),(13,12)][i-1]
+    assert [inv[a-1],inv[b-1]]==[f'REQ{i}',f'IDLE{i}']
+    assert nets[f'R{10*i+5}']==[f'CLR{i}','SAFE']
+    assert (ff[:6] if i%2 else ff[12:6:-1])==[
+        f'CLR{i}',f'IDLE{i}','REARM','V3P3',f'OK{i}',f'TRIP{i}']
+    assert (gate[:6] if i%2 else gate[12:6:-1])==[
+        f'OK{i}',f'REQ{i}',f'GO{i}',f'GO{i}','SAFE',f'ON{i}']
+    for j,key in enumerate(['CS','CLR','ON']):
+        assert nets[f'TP{10*i+4+j}']==[key+str(i)]
+# Ideal logic only, assumes valid rails, settled inputs and clean edges.
+def step(q,safe,trip,req,edge):
+    q = safe and not trip and (not req if edge else q)
+    return q, q and safe and req
+for old,safe,fault,req,edge in product((False,True),repeat=5):
+    q,on=step(old,safe,fault,req,edge)
+    if not safe or fault or edge and req:
+        assert not q and not on
+        assert step(q,True,False,True,False)==(False,False)
+    if edge:
+        assert not on
+assert step(False,True,False,False,True)==(True,False)
+assert step(True,True,False,True,False)==(True,True)
+print('PASS six channel pin maps and 32 ideal logic combinations')

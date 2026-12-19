@@ -85,7 +85,7 @@ for i in range(1,7):
  put(f'U{i}','TPS42S40BQ-TSAR-S','Package_SO:TSSOP-14-1EP_4.4x5mm_P0.65mm',0,55,'GND GND ON@ GND OUT@ OUT@ OUT@ F@ F@ F@ GND ON@ ICL@ CS@ GND','NC GND IN NC OUT OUT OUT VS VS VS NC DEN ICL CS EP')
  put(f'C{i}','100n 100V','Capacitor_SMD:C_0805_2012Metric',5.7,56,'F@ GND')
  put(f'D{i}','SS36','Diode_SMD:D_SMB',-4,61.5,'OUT@ GND')
- for j,(val,dx,y,nodes) in enumerate([('706R 0.1%',6,53,'ICL@ GND'),('510R 1%',6,50,'CS@ GND'),('10k 0.1%',6,60,'CS@ MON@'),('10k 0.1%',6,62,'MON@ GND'),('10k',-6,53,'ON@ GND'),('10k',-6,65,'CLR@ V3P3'),('10k',-6,68,'REQ@ GND')]):
+ for j,(val,dx,y,nodes) in enumerate([('706R 0.1%',6,53,'ICL@ GND'),('510R 1%',6,50,'CS@ GND'),('10k 0.1%',6,60,'CS@ MON@'),('10k 0.1%',6,62,'MON@ GND'),('10k',-6,53,'ON@ GND'),('10k',-6,65,'CLR@ SAFE'),('10k',-6,68,'REQ@ GND')]):
   put(f'R{i*10+j}',val,res,dx,y,nodes)
  for j,side in enumerate(('CW','WW')):
   dx=5.6*(2*j-1)
@@ -97,12 +97,18 @@ for i in range(1,7):
  if i%2:
   j=i+1
   put(f'U{10+i}','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',12,65,f'CLR@ MON@ REF1V8 GND REF1V8 MON{j} CLR{j} V5','O1 M1 P1 GND P2 M2 O2 VCC')
-  put(f'U{20+i}','74HC74',t14,12,74,f'CLR@ V3P3 REARM V3P3 OK@ TRIP@ GND TRIP{j} OK{j} V3P3 REARM V3P3 CLR{j} V3P3','CLR1 D1 CLK1 PRE1 Q1 NQ1 GND NQ2 Q2 PRE2 CLK2 D2 CLR2 VCC')
+  put(f'U{20+i}','74HC74',t14,12,74,f'CLR@ IDLE@ REARM V3P3 OK@ TRIP@ GND TRIP{j} OK{j} V3P3 REARM IDLE{j} CLR{j} V3P3','CLR1 D1 CLK1 PRE1 Q1 NQ1 GND NQ2 Q2 PRE2 CLK2 D2 CLR2 VCC')
   put(f'U{30+i}','74LVC08',t14,12,82,f'OK@ REQ@ GO@ GO@ SAFE ON@ GND ON{j} SAFE GO{j} GO{j} REQ{j} OK{j} V3P3','A1 B1 Y1 A2 B2 Y2 GND Y3 A3 B3 Y4 A4 B4 VCC')
   for m,y in enumerate([65,74,82]):
    put(f'C{10*i+m}','100n',cap,12 if m==0 else 18,61 if m==0 else y,('V5' if m==0 else 'V3P3')+' GND')
  for j,node in enumerate(['CWPWM','WWPWM','TRIP','REQ']):
   put(f'TP{10*i+j}',node,tp,4*j-6,38,node+'@')
+ for j,node in enumerate(['CS','CLR','ON']):
+  put(f'TP{10*i+4+j}',node,tp,4*j-4,41.4,node+'@')
+add('U40','74HC14',t14,102,27,'REQ1 IDLE1 REQ2 IDLE2 REQ3 IDLE3 GND IDLE4 REQ4 IDLE5 REQ5 IDLE6 REQ6 V3P3'.split(),330.2,520.7,'A1 Y1 A2 Y2 A3 Y3 GND Y4 A4 Y5 A5 Y6 A6 VCC'.split())
+add('C40','100n',cap,108,24,['V3P3','GND'],431.8,520.7)
+for j,node in enumerate(['SAFE','REARM']):
+ add(f'R{201+j}','10k',res,60+5*j,27,[node,'GND'],76.2+101.6*j,520.7)
 for i,node in enumerate(['SAFE','REARM','REF1V8','V3P3','V5','GND','BUS24']):
  add(f'TP{100+i}',node,tp,60+i*5,31,[node],76.2+101.6*i,495.3)
 with open('channels.csv' ,'w') as f:csv.writer(f,lineterminator='\n').writerows(rows)
