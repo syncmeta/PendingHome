@@ -1,0 +1,683 @@
+# PendingHome v2.3 EVT · GPIO26 ARM，GPIO27 低有效故障，GPIO15 控制 HCT245。
+# GPIO12 必须悬空。J10 禁接 UART 设备。
+
+substitutions:
+  device_name: "cct-driver-23"
+  friendly_name: "CCT 驱动板 v2.3"
+  pwm_frequency: "19531Hz"
+  # 总电流预算(A)。硬件主回路按 15A 连续设计,此处为正常运行上限。
+  current_limit: "12.0"
+  # 迟滞下限,低于此值才开始恢复限幅
+  current_release: "11.0"
+  # 预警线(A):设计文档 §3 要求 11A 预警、12A 才开始降亮度。
+  current_warn: "11.0"
+  # EVT 初值留出测量误差余量，6 × 2.92 A × 50% ≈ 8.76 A。
+  # 按实际灯带电流逐路校准，仍须验证 PWM 峰值和热稳态。
+  ch1_max_power: "50%"
+  ch2_max_power: "50%"
+  ch3_max_power: "50%"
+  ch4_max_power: "50%"
+  ch5_max_power: "50%"
+  ch6_max_power: "50%"
+
+esphome:
+  includes: [protection-v23.h]
+  on_shutdown:
+    priority: 700
+    then:
+      - switch.turn_off: hct245_enable
+      - switch.turn_off: load_arm
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  on_boot:
+    # priority -100:在所有组件(含 light 状态恢复)之后执行。
+    # 六路冷暖灯均以关闭状态启动。
+    # 等待明确的开灯请求和有效采样。
+    - priority: -100
+      then:
+        - lambda: |-
+            // 记下 YAML 里 12 路的静态 max_power。动态限流写回的是
+            // 「静态上限 × power_scale」,如果不先记住静态上限,第一次
+            // set_max_power(power_scale) 就会把 50% 的静态封顶抬回 100%。
+            // 此处 priority -100,所有 output 的 setup 已跑完,读到的就是 YAML 值。
+            output::FloatOutput *outs[12] = {
+              id(pwm_ch1_cw), id(pwm_ch1_ww), id(pwm_ch2_cw), id(pwm_ch2_ww),
+              id(pwm_ch3_cw), id(pwm_ch3_ww), id(pwm_ch4_cw), id(pwm_ch4_ww),
+              id(pwm_ch5_cw), id(pwm_ch5_ww), id(pwm_ch6_cw), id(pwm_ch6_ww)};
+            for (int k = 0; k < 12; k++)
+              id(static_max_power)[k] = outs[k]->get_max_power();
+            // 告警实体给出确定的初始状态,不要让 HA 看到 unknown。
+            id(warn_over_current).publish_state(false);
+            id(limiting_active).publish_state(false);
+            id(fault_ina).publish_state(false);
+            id(power_scale_pct).publish_state(100.0f);
+        - lambda: id(protection_alarm).publish_state(id(tripped));
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${device_name} Fallback"
+
+captive_portal:
+
+# ---------------------------------------------------------------------------
+# HCT245 输出使能
+# ---------------------------------------------------------------------------
+# v2.3 高边和低边均由保护状态机控制
+preferences:
+  flash_write_interval: 100ms
+
+switch:
+  - platform: gpio
+    id: load_arm
+    internal: true
+    pin: GPIO26
+    restore_mode: ALWAYS_OFF
+  - platform: gpio
+    id: hct245_enable
+    internal: true
+    pin:
+      number: GPIO15
+      ignore_strapping_warning: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: permission
+    name: "输出许可 Enable"
+    optimistic: true
+    restore_mode: DISABLED
+    turn_off_action:
+      - switch.turn_off: hct245_enable
+      - switch.turn_off: load_arm
+      - light.turn_off: {id: light_ch1, transition_length: 0s}
+      - light.turn_off: {id: light_ch2, transition_length: 0s}
+      - light.turn_off: {id: light_ch3, transition_length: 0s}
+      - light.turn_off: {id: light_ch4, transition_length: 0s}
+      - light.turn_off: {id: light_ch5, transition_length: 0s}
+      - light.turn_off: {id: light_ch6, transition_length: 0s}
+
+
+button:
+  - platform: template
+    name: "排障后复位 Reset Protection"
+    on_press:
+      - if:
+          condition:
+            lambda: |-
+              const cct23::Sample sample{millis(), id(current_time_ms), id(voltage_time_ms),
+                                      id(bus_current).state, id(bus_voltage).state,
+                                      !id(ina_monitor).is_failed() && !id(ina_monitor).status_has_warning()};
+              return !id(permission).state && !id(load_arm).state &&
+                     id(branch_fault).has_state() && !id(branch_fault).state &&
+                     sample.valid() && std::abs(sample.amps) < 0.3f &&
+                     cct23::bank.prepare(*id(control_i2c));
+          then:
+            - lambda: |-
+                cct23::bank.fault_seen = false;
+                id(tripped) = false;
+                id(limiter_exhausted) = false;
+                id(protection_alarm).publish_state(false);
+
+# 12 路 PWM
+# ---------------------------------------------------------------------------
+# 每对 CW/WW 相位错开 180°,降低总线纹波峰值(改善量需在样机上以总线电流波形验证)。
+output:
+  - platform: ledc
+    id: pwm_ch1_cw
+    pin: GPIO4
+    frequency: ${pwm_frequency}
+    phase_angle: 0deg
+    max_power: ${ch1_max_power}
+  - platform: ledc
+    id: pwm_ch1_ww
+    # GPIO5 是 strapping 脚(SDIO 时序选择)。此处安全:它只驱动 74HCT245 的
+    # CMOS 输入(高阻),不构成任何外部上拉/下拉,启动时保持内部上拉的默认态。
+    # 引脚已全部用满,无非 strapping 脚可替换。
+    pin:
+      number: GPIO5
+      ignore_strapping_warning: true
+    frequency: ${pwm_frequency}
+    phase_angle: 180deg
+    max_power: ${ch1_max_power}
+
+  - platform: ledc
+    id: pwm_ch2_cw
+    pin: GPIO13
+    frequency: ${pwm_frequency}
+    phase_angle: 60deg
+    max_power: ${ch2_max_power}
+  - platform: ledc
+    id: pwm_ch2_ww
+    pin: GPIO14
+    frequency: ${pwm_frequency}
+    phase_angle: 240deg
+    max_power: ${ch2_max_power}
+
+  - platform: ledc
+    id: pwm_ch3_cw
+    pin: GPIO16
+    frequency: ${pwm_frequency}
+    phase_angle: 120deg
+    max_power: ${ch3_max_power}
+  - platform: ledc
+    id: pwm_ch3_ww
+    pin: GPIO17
+    frequency: ${pwm_frequency}
+    phase_angle: 300deg
+    max_power: ${ch3_max_power}
+
+  - platform: ledc
+    id: pwm_ch4_cw
+    pin: GPIO18
+    frequency: ${pwm_frequency}
+    phase_angle: 180deg
+    max_power: ${ch4_max_power}
+  - platform: ledc
+    id: pwm_ch4_ww
+    pin: GPIO19
+    frequency: ${pwm_frequency}
+    phase_angle: 0deg
+    max_power: ${ch4_max_power}
+
+  - platform: ledc
+    id: pwm_ch5_cw
+    pin: GPIO21
+    frequency: ${pwm_frequency}
+    phase_angle: 240deg
+    max_power: ${ch5_max_power}
+  - platform: ledc
+    id: pwm_ch5_ww
+    pin: GPIO22
+    frequency: ${pwm_frequency}
+    phase_angle: 60deg
+    max_power: ${ch5_max_power}
+
+  - platform: ledc
+    id: pwm_ch6_cw
+    pin: GPIO23
+    frequency: ${pwm_frequency}
+    phase_angle: 300deg
+    max_power: ${ch6_max_power}
+  - platform: ledc
+    id: pwm_ch6_ww
+    pin: GPIO25
+    frequency: ${pwm_frequency}
+    phase_angle: 120deg
+    max_power: ${ch6_max_power}
+
+  - platform: template
+    type: float
+    id: gate_pwm_ch1_cw
+    write_action:
+      - lambda: cct23::bank.duty[0] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch1_ww
+    write_action:
+      - lambda: cct23::bank.duty[1] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch2_cw
+    write_action:
+      - lambda: cct23::bank.duty[2] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch2_ww
+    write_action:
+      - lambda: cct23::bank.duty[3] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch3_cw
+    write_action:
+      - lambda: cct23::bank.duty[4] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch3_ww
+    write_action:
+      - lambda: cct23::bank.duty[5] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch4_cw
+    write_action:
+      - lambda: cct23::bank.duty[6] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch4_ww
+    write_action:
+      - lambda: cct23::bank.duty[7] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch5_cw
+    write_action:
+      - lambda: cct23::bank.duty[8] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch5_ww
+    write_action:
+      - lambda: cct23::bank.duty[9] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch6_cw
+    write_action:
+      - lambda: cct23::bank.duty[10] = state;
+  - platform: template
+    type: float
+    id: gate_pwm_ch6_ww
+    write_action:
+      - lambda: cct23::bank.duty[11] = state;
+# ---------------------------------------------------------------------------
+# 6 个 CCT 灯实体
+# ---------------------------------------------------------------------------
+# constant_brightness: true 保证 CW+WW 合计 duty ≤100%,
+# 使每条灯带的平均电流不超过单通道满载值(设计文档 §3)。
+#
+# ⚠️ restore_mode 取 ALWAYS_OFF,不是 RESTORE_DEFAULT_OFF。
+#    ESPHome 对 RESTORE_DEFAULT_OFF 的定义是"先尝试恢复上次状态,恢复不出来才默认 OFF",
+#    所以停电前亮着的灯来电后会自己重新点亮 —— 不是"来电一律不亮"。
+#    硬件 /OE 只保证复位窗口内输出关断,并不改变最终的恢复策略;on_boot(priority -100)
+#    又是在 light 状态恢复之后才使能 /OE,恢复出来的 ON 会照样点亮。
+#    产品取舍已定为"来电一律不亮"(设计文档 §未决 一节),所以用 ALWAYS_OFF。
+light:
+  - platform: cwww
+    id: light_ch1
+    name: "通道 1"
+    cold_white: gate_pwm_ch1_cw
+    warm_white: gate_pwm_ch1_ww
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+    constant_brightness: true
+    gamma_correct: 2.2
+    default_transition_length: 500ms
+    restore_mode: ALWAYS_OFF
+
+  - platform: cwww
+    id: light_ch2
+    name: "通道 2"
+    cold_white: gate_pwm_ch2_cw
+    warm_white: gate_pwm_ch2_ww
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+    constant_brightness: true
+    gamma_correct: 2.2
+    default_transition_length: 500ms
+    restore_mode: ALWAYS_OFF
+
+  - platform: cwww
+    id: light_ch3
+    name: "通道 3"
+    cold_white: gate_pwm_ch3_cw
+    warm_white: gate_pwm_ch3_ww
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+    constant_brightness: true
+    gamma_correct: 2.2
+    default_transition_length: 500ms
+    restore_mode: ALWAYS_OFF
+
+  - platform: cwww
+    id: light_ch4
+    name: "通道 4"
+    cold_white: gate_pwm_ch4_cw
+    warm_white: gate_pwm_ch4_ww
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+    constant_brightness: true
+    gamma_correct: 2.2
+    default_transition_length: 500ms
+    restore_mode: ALWAYS_OFF
+
+  - platform: cwww
+    id: light_ch5
+    name: "通道 5"
+    cold_white: gate_pwm_ch5_cw
+    warm_white: gate_pwm_ch5_ww
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+    constant_brightness: true
+    gamma_correct: 2.2
+    default_transition_length: 500ms
+    restore_mode: ALWAYS_OFF
+
+  - platform: cwww
+    id: light_ch6
+    name: "通道 6"
+    cold_white: gate_pwm_ch6_cw
+    warm_white: gate_pwm_ch6_ww
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+    constant_brightness: true
+    gamma_correct: 2.2
+    default_transition_length: 500ms
+    restore_mode: ALWAYS_OFF
+
+  # 板载状态灯(GPIO2)
+  - platform: status_led
+    id: status_light
+    # GPIO2 是 strapping 脚。此处安全:LED 串电阻到地构成弱下拉,
+    # 而"低电平"正是进入下载模式所要求的状态。
+    pin:
+      number: GPIO2
+      ignore_strapping_warning: true
+    internal: true
+
+# ---------------------------------------------------------------------------
+# I2C:INA237 功率监测 + 板边 Qwiic 扩展口
+# ---------------------------------------------------------------------------
+i2c:
+  id: control_i2c
+  sda: GPIO32
+  scl: GPIO33
+  frequency: 100kHz
+  scan: true
+
+sensor:
+  - platform: ina2xx_i2c
+    id: ina_monitor
+    model: INA237
+    address: 0x40
+    shunt_resistance: 0.002 ohm
+    max_current: 20 A
+    # adc_range 1 = ±40.96mV 档 → 2mΩ 采样电阻下满量程 20.48A
+    adc_range: 1
+    adc_time: 1052 us
+    adc_averaging: 64
+    update_interval: 1s
+    current:
+      name: "总电流 Current"
+      id: bus_current
+      on_value:
+        - lambda: id(current_time_ms) = millis();
+      accuracy_decimals: 2
+    power:
+      name: "总功率 Power"
+      id: bus_power
+      accuracy_decimals: 1
+    bus_voltage:
+      name: "母线电压 Voltage"
+      id: bus_voltage
+      on_value:
+        - lambda: id(voltage_time_ms) = millis();
+      accuracy_decimals: 2
+
+  - platform: wifi_signal
+    name: "WiFi 信号"
+    update_interval: 60s
+    entity_category: diagnostic
+
+  # 当前动态限幅深度(100% = 没有限幅)。由下面的 1s 守护逻辑推送,不轮询。
+  - platform: template
+    id: power_scale_pct
+    name: "输出限幅比例 Power Scale"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    entity_category: diagnostic
+
+# ---------------------------------------------------------------------------
+# 动态限流
+# ---------------------------------------------------------------------------
+# 电子保险提供支路保护。总电流管理依赖 INA237 实测校准。
+# 1052 µs × 3 × 64 ≈ 202 ms，每秒读取一次。
+globals:
+  - id: tripped
+    type: bool
+    restore_value: true
+    initial_value: 'false'
+  - id: current_time_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: voltage_time_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: power_scale
+    type: float
+    restore_value: false
+    initial_value: '1.0'
+  # 12 路的静态 max_power(YAML 值),on_boot 时读回,见上面的说明。
+  - id: static_max_power
+    type: float[12]
+    restore_value: false
+  - id: limiter_exhausted
+    type: bool
+    initial_value: 'false'
+script:
+  - id: apply_power_scale
+    mode: single
+    then:
+      - lambda: |-
+          const float s = id(power_scale);
+          output::FloatOutput *outs[12] = {
+            id(pwm_ch1_cw), id(pwm_ch1_ww), id(pwm_ch2_cw), id(pwm_ch2_ww),
+            id(pwm_ch3_cw), id(pwm_ch3_ww), id(pwm_ch4_cw), id(pwm_ch4_ww),
+            id(pwm_ch5_cw), id(pwm_ch5_ww), id(pwm_ch6_cw), id(pwm_ch6_ww)};
+          for (int k = 0; k < 12; k++)
+            outs[k]->set_max_power(id(static_max_power)[k] * s);
+
+          // The 20 ms bank loop applies the new limits even at steady brightness.
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          const cct23::Sample sample{millis(), id(current_time_ms), id(voltage_time_ms),
+                                      id(bus_current).state, id(bus_voltage).state,
+                                      !id(ina_monitor).is_failed() && !id(ina_monitor).status_has_warning()};
+          auto &bank = cct23::bank;
+          auto &bus = *id(control_i2c);
+          auto stop = [&]() {
+            id(hct245_enable).turn_off();
+            id(load_arm).turn_off();
+            bank.mask = 0;
+          };
+          auto trip = [&]() {
+            stop();
+            id(tripped) = true;
+            id(protection_alarm).publish_state(true);
+            id(permission).turn_off();
+          };
+          const uint8_t wanted = (id(light_ch1).remote_values.is_on() ? 1 : 0) |
+              (id(light_ch2).remote_values.is_on() ? 2 : 0) |
+              (id(light_ch3).remote_values.is_on() ? 4 : 0) |
+              (id(light_ch4).remote_values.is_on() ? 8 : 0) |
+              (id(light_ch5).remote_values.is_on() ? 16 : 0) |
+              (id(light_ch6).remote_values.is_on() ? 32 : 0);
+          if (!id(permission).state || !wanted) {
+            if (id(load_arm).state || id(hct245_enable).state) stop();
+            return;
+          }
+          if (!sample.valid() || sample.amps > 13.0f || id(limiter_exhausted)) {
+            trip();
+            return;
+          }
+          if (!id(load_arm).state) {
+            if (id(tripped) || !bank.prepare(bus)) {
+              trip();
+              return;
+            }
+            id(load_arm).turn_on();
+            return;
+          }
+          if (!bank.verify(bus, true)) {
+            trip();
+            return;
+          }
+          // Shared FLT cannot identify a failed channel. Inhibit all until manual reset.
+          if (!id(branch_fault).has_state() || id(branch_fault).state ||
+              bank.fault_seen || id(tripped) ||
+              !bank.select(bus, bank.staged(wanted, sample.now), sample.now)) {
+            trip();
+            return;
+          }
+          bool any_ready = false;
+          output::FloatOutput *channels[] = {id(pwm_ch1_cw), id(pwm_ch1_ww), id(pwm_ch2_cw), id(pwm_ch2_ww), id(pwm_ch3_cw), id(pwm_ch3_ww), id(pwm_ch4_cw), id(pwm_ch4_ww), id(pwm_ch5_cw), id(pwm_ch5_ww), id(pwm_ch6_cw), id(pwm_ch6_ww)};
+          for (int i = 0; i < 6; ++i) {
+            const bool ready = bank.ready(i, sample.now);
+            any_ready |= ready;
+            for (int j = 2*i; j < 2*i+2; ++j)
+              channels[j]->set_level(ready ? bank.duty[j] : 0.0f);
+          }
+          if (any_ready && !id(hct245_enable).state) id(hct245_enable).turn_on();
+          if (!any_ready && id(hct245_enable).state) id(hct245_enable).turn_off();
+  - interval: 1s
+    then:
+      - lambda: |-
+          const cct23::Sample sample{millis(), id(current_time_ms), id(voltage_time_ms),
+                                      id(bus_current).state, id(bus_voltage).state,
+                                      !id(ina_monitor).is_failed() && !id(ina_monitor).status_has_warning()};
+          id(fault_ina).publish_state(!sample.valid());
+          if (!sample.valid()) return;
+          const float i = sample.amps;
+
+          // ---- 11A 预警(设计文档 §3)
+          const bool warn = i >= ${current_warn}f;
+          if (warn && !id(warn_over_current).state)
+            ESP_LOGW("guard", "总电流 %.2fA,已越过 ${current_warn}A 预警线", i);
+          id(warn_over_current).publish_state(warn);
+
+          // ---- 12A 降亮度
+          const float prev = id(power_scale);
+          float s = prev;
+          if (i > ${current_limit}f) {
+            s -= 0.05f;                 // 超预算:每秒降 5%
+            if (s < 0.30f) s = 0.30f;
+          } else if (i < ${current_release}f && s < 1.0f) {
+            s += 0.02f;                 // 回落:每秒恢复 2%
+            if (s > 1.0f) s = 1.0f;
+          }
+
+          if (s == prev) {
+            // 已经降到 30% 地板还压不下去 —— 这不是限流在工作,是限流不够。
+            if (i > ${current_limit}f) {
+              id(limiter_exhausted) = true;
+              ESP_LOGE("guard", "总电流 %.2fA,已限幅到底 30%% 仍超 ${current_limit}A 预算", i);
+            }
+            return;
+          }
+
+          id(power_scale) = s;
+          ESP_LOGW("guard", "总电流 %.2fA,输出限幅至 %.0f%%", i, s * 100.0f);
+          id(limiting_active).publish_state(s < 0.999f);
+          id(power_scale_pct).publish_state(s * 100.0f);
+          // 只在系数真的变了时才重写输出:无谓的重写会打断正在进行的过渡。
+          id(apply_power_scale)->execute();
+
+# ---------------------------------------------------------------------------
+# 4 路墙壁开关干接点
+# ---------------------------------------------------------------------------
+# GPIO34/35/36/39 是纯输入脚且内部无上拉,依赖板上 10k 外部上拉。
+# delayed_on/off 兼作消抖与 GPIO36/39 errata(WiFi 省电模式偶发毛刺)的兜底。
+# 联动逻辑写在板内,WiFi/HA 掉线时物理开关仍可控灯。
+binary_sensor:
+  - platform: gpio
+    id: branch_fault
+    on_press:
+      - lambda: |-
+          if (id(load_arm).state) {
+            cct23::bank.fault_seen = true;
+            id(tripped) = true;
+            id(hct245_enable).turn_off();
+            id(load_arm).turn_off();
+            cct23::bank.mask = 0;
+            id(protection_alarm).publish_state(true);
+            id(permission).turn_off();
+          }
+    internal: true
+    pin:
+      number: GPIO27
+      inverted: true
+  - platform: template
+    id: protection_alarm
+    name: "保护锁存 Protection Trip"
+    device_class: problem
+  - platform: gpio
+    id: sw1
+    name: "墙壁开关 1"
+    pin:
+      number: GPIO34
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_click:
+      min_length: 20ms
+      max_length: 500ms
+      then:
+        - light.toggle: light_ch1
+
+  - platform: gpio
+    id: sw2
+    name: "墙壁开关 2"
+    pin:
+      number: GPIO35
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_click:
+      min_length: 20ms
+      max_length: 500ms
+      then:
+        - light.toggle: light_ch2
+
+  - platform: gpio
+    id: sw3
+    name: "墙壁开关 3"
+    pin:
+      number: GPIO36
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_click:
+      min_length: 20ms
+      max_length: 500ms
+      then:
+        - light.toggle: light_ch3
+
+  - platform: gpio
+    id: sw4
+    name: "墙壁开关 4"
+    pin:
+      number: GPIO39
+      inverted: true
+    filters:
+      - delayed_on: 30ms
+      - delayed_off: 30ms
+    on_click:
+      min_length: 20ms
+      max_length: 500ms
+      then:
+        - light.toggle: light_ch4
+
+  - platform: status
+    name: "运行状态"
+
+  # ---- HA 可见的告警(设计文档 §3:11A 预警、12A 降亮度并告警)
+  # 三个都由 1s 守护逻辑推送,没有 lambda,所以不轮询。
+  - platform: template
+    id: warn_over_current
+    name: "电流预警 Current Warning"
+    device_class: problem
+  - platform: template
+    id: limiting_active
+    name: "输出限幅中 Output Limiting"
+    device_class: problem
+  - platform: template
+    id: fault_ina
+    name: "电源或采样异常 Supply Fault"
+    device_class: problem

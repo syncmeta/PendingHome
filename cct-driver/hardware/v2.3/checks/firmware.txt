@@ -1,0 +1,5 @@
+PASS: 63 staggered startups, 4096 mask transitions, feedback, bus errors, wraparound and invalid samples
+INFO ESPHome 2026.7.4
+RAM:   [===       ]  28.1% (used 50712 bytes from 180736 bytes)
+Flash: [=====     ]  50.8% (used 932803 bytes from 1835008 bytes)
+INFO Successfully compiled program.
