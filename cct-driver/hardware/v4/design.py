@@ -164,6 +164,31 @@ master('U57','74LVC1G08','Package_TO_SOT_SMD:SOT-23-5',131,13,'RISE_OK FALL_OK G
 master('C259','100n',cap,131,9,'V3P3 GND')
 for j,key in enumerate(['ISUM','IREF','OC_OK','MAIN_CLR','MAIN_EN','HEART']):
  master('TP'+str(120+j),key,tp,105+5*j,4,key)
+#R5
+# Low-voltage quad open-drain comparators. Outputs share a pull-up at the source.
+quad='O2 O1 VCC M1 P1 M2 P2 M3 P3 M4 P4 GND O4 O3'
+master('U70','LMV339_3V3_TBD',t14,120,28,
+       'RAIL_OK RAIL_OK V3P3 VMON S5 VMON S33 VMON S18L S18H VMON GND RAIL_OK RAIL_OK',quad)
+master('U71','LMV339_3V3_TBD',t14,37,30,
+       'TEMP_OK TEMP_OK V3P3 THOT TMAIN TMAIN TOPEN THOT TBANK TBANK TOPEN GND TEMP_OK TEMP_OK',quad)
+for j,(x,y,node) in enumerate([(126,26,'RAIL_OK'),(43,28,'TEMP_OK')]):
+ master('C'+str(270+j),'100n',cap,x,y,'V3P3 GND')
+ master('R'+str(400+j),'2k2',res,x,y+3,'V3P3 '+node)
+# Separate monitor reference and adjustable 1.8 V shunt.
+for j,(x,y,cathode,a) in enumerate([(24,28,'VMON','VMON'),(142,26,'REF1V8','FB18')]):
+ master('U'+str(72+j),'SHUNT_1V24_TBD','Package_TO_SOT_SMD:SOT-23',x,y,a+' GND '+cathode,'REF A K')
+ master('R'+str(402+j),'680R',res,x,y-4,'V3P3 '+cathode)
+for j,(top,rail,key) in enumerate([('27k4','V5','S5'),('15k','V3P3','S33'),('3k83','REF1V8','S18L'),('5k23','REF1V8','S18H'),('4k53','REF1V8','FB18')]):
+ x=128+4*j
+ master('R'+str(410+2*j),top+' 0.1%',res,x,32,rail+' '+key)
+ master('R'+str(411+2*j),'10k 0.1%',res,x,35,key+' GND')
+for j,(v,ns) in enumerate([('402R','VMON TOPEN'),('11k','TOPEN THOT'),('8k2','THOT GND')]):
+ master('R'+str(420+j),v+' 0.1%',res,48,26+3*j,ns)
+for j,(x,y,node) in enumerate([(21,20,'TMAIN'),(75,49.5,'TBANK')]):
+ master('TH'+str(j+1),'NTC10k_B3950_1%',res,x,y,node+' GND')
+ master('R'+str(423+j),'2k2 0.1%',res,30,28+3*j,'VMON '+node)
+for j,node in enumerate(['TMAIN','TBANK','THOT','TOPEN','VMON']):
+ master('TP'+str(130+j),node,tp,8+4*j,34,node)
 with open('channels.csv' ,'w') as f:csv.writer(f,lineterminator='\n').writerows(rows)
 lib='\n'.join(libs.values())
 Path('PH.kicad_sym').write_text('(kicad_symbol_lib (version 20231120) (generator "PH")\n'+lib.replace('"PH:','"')+')')
