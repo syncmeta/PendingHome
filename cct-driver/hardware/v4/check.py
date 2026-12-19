@@ -56,3 +56,27 @@ for old,safe,fault,req,edge in product((False,True),repeat=5):
 assert step(False,True,False,False,True)==(True,False)
 assert step(True,True,False,True,False)==(True,True)
 print('PASS six channel pin maps and 32 ideal logic combinations')
+
+assert nets['Q50']==['PGATE','BUS24','VIN24']
+assert nets['Q51']==['BASE','GND','SINK']
+assert nets['D50']==nets['R210']==['VIN24','PGATE']
+assert nets['U50']=='WIN REF1V8 UV GND REF1V8 OV WIN V5'.split()
+assert nets['U52'][:5]=='PERMIT V3P3 MASTER_ARM V3P3 SAFE'.split()
+inputs=['RAIL_OK','WD_OK','TEMP_OK','RUN_OK','MASTER_ARM']
+for j,name in enumerate(inputs):
+    assert nets[f'R{220+j}']==[name,'GND']
+pins=nets['U51']
+for bits in product((False,True),repeat=7):
+    old,edge,*conditions=bits
+    values=dict(zip(['WIN']+inputs[:4],conditions))
+    for a,b,y in [(1,2,3),(4,5,6),(12,13,11),(9,10,8)]:
+        values[pins[y-1]]=values[pins[a-1]] and values[pins[b-1]]
+    safe=values['PERMIT'] and (old or edge)
+    assert safe==(all(conditions) and (old or edge))
+    if not all(conditions):
+        assert step(True,safe,False,True,False)==(False,False)
+for ratio in (11,14):
+    corners=[(1.8*(1+.01*a)+.005*b)*(1+ratio*(1+.001*c)/(1+.001*d))
+             for a,b,c,d in product((-1,1),repeat=4)]
+    print('window V',round(min(corners),3),round(max(corners),3))
+print('PASS 128 master latch cases')

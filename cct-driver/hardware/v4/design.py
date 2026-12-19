@@ -27,6 +27,7 @@ so='Package_SO:SOIC-14_3.9x8.7mm_P1.27mm'
 def prop(name,val,x,y):
     return f'(property "{name}" "{val}" (at {x} {y} 0) (effects (font (size 1.1 1.1))))'
 def add(ref,val,foot,x,y,nets,sx,sy,names=None):
+    assert all(row[0]!=ref for row in rows),ref
     lib,fn=foot.split(':')
     fp=k.FootprintLoad(str(Path('../kicad-lib/cct.pretty').resolve()) if lib=='cct' else '/usr/share/kicad/footprints/'+lib+'.pretty',fn)
     assert fp,foot
@@ -111,6 +112,31 @@ for j,node in enumerate(['SAFE','REARM']):
  add(f'R{201+j}','10k',res,60+5*j,27,[node,'GND'],76.2+101.6*j,520.7)
 for i,node in enumerate(['SAFE','REARM','REF1V8','V3P3','V5','GND','BUS24']):
  add(f'TP{100+i}',node,tp,60+i*5,31,[node],76.2+101.6*i,495.3)
+#MASTER
+# Master cutoff, VIN24 is downstream of external fuse and surge protection.
+def master(ref,value,foot,x,y,nodes,pins=None):
+ idx=len(rows)-base
+ add(ref,value,foot,x,y,nodes.split(' '),76.2+101.6*(idx%10),558.8+33.02*(idx//10),pins.split() if pins else None)
+base=len(rows)
+master('Q50','PMOS60V_TBD','Package_TO_SOT_SMD:TO-263-2',13,16,'PGATE BUS24 VIN24','G D S')
+master('Q51','NPN60V_TBD','Package_TO_SOT_SMD:SOT-23',37,18,'BASE GND SINK','B E C')
+master('D50','12V_ZENER_TBD','Diode_SMD:D_SOD-123',24,10,'VIN24 PGATE','K A')
+master('R210','4k7',res,24,14,'VIN24 PGATE')
+master('R211','2k2 1W','Resistor_SMD:R_2512_6332Metric',27,19,'PGATE SINK')
+master('R212','2k2',res,38,13,'SAFE BASE')
+master('R213','47k',res,38,23,'BASE GND')
+master('U50','LM393_5V_TBD','Package_SO:TSSOP-8_3x3mm_P0.65mm',51,14,'WIN REF1V8 UV GND REF1V8 OV WIN V5','O1 M1 P1 GND P2 M2 O2 VCC')
+for j,(v,ns) in enumerate([('110k','VIN24 UV'),('10k','UV GND'),('140k','VIN24 OV'),('10k','OV GND')]):
+ master('R'+str(214+j),v+' 0.1%',res,46+5*(j%2),5+3*(j//2),ns)
+master('R218','10k',res,51,21,'WIN V3P3')
+master('U51','74LVC08',t14,66,13,'WIN RAIL_OK PWR_OK WD_OK TEMP_OK ENV_OK GND PERMIT RUN_OK READY READY ENV_OK PWR_OK V3P3','A1 B1 Y1 A2 B2 Y2 GND Y3 A3 B3 Y4 A4 B4 VCC')
+master('U52','74HC74',t14,82,13,'PERMIT V3P3 MASTER_ARM V3P3 SAFE  GND   V3P3 GND GND GND V3P3','CLR1 D1 CLK1 PRE1 Q1 NQ1 GND NQ2 Q2 PRE2 CLK2 D2 CLR2 VCC')
+for j,x in enumerate([56,72,88]):
+ master('C'+str(250+j),'100n',cap,x,10,('V5' if not j else 'V3P3')+' GND')
+for j,node in enumerate(['RAIL_OK','WD_OK','TEMP_OK','RUN_OK','MASTER_ARM','WIN','PERMIT','VIN24','PGATE']):
+ x=60+5*j
+ master('TP'+str(110+j),node,tp,x,4,node)
+ if j<5: master('R'+str(220+j),'10k',res,x,21,node+' GND')
 with open('channels.csv' ,'w') as f:csv.writer(f,lineterminator='\n').writerows(rows)
 lib='\n'.join(libs.values())
 Path('PH.kicad_sym').write_text('(kicad_symbol_lib (version 20231120) (generator "PH")\n'+lib.replace('"PH:','"')+')')
