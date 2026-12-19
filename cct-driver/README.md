@@ -1,5 +1,7 @@
 # cct-driver
 
+> **当前打样版本 [v2.1 进度、时间线和剩余事项](hardware/v2.1/STATUS.md)** · [国内生产复核](hardware/v2.1/production/review.md)。下文旧版脚本、生产文件及验板步骤仅供 v2 回溯，禁止混用。
+
 6 通道 CCT（色温可调）LED 灯带驱动板 —— 24V 输入、单板 12A 连续设计，ESP32 + ESPHome，
 接入 Home Assistant。用户零焊接：贴片与插件件全部由嘉立创代焊，收到即成品。
 
