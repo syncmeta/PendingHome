@@ -1,0 +1,610 @@
+** Drc report for cct-30.kicad_pcb **
+** Created on 2026-12-19T16:01:19+0800 **
+
+** Found 0 DRC violations **
+
+** Found 150 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(110.2500 mm, 66.3300 mm): Pad 10 [V24_PROT] of U1 on F.Cu
+    @(113.0700 mm, 74.5000 mm): Track [V24_PROT] on F.Cu, length 3.2900 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.0000 mm, 0.0000 mm): Zone [GND] on In1.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.0000 mm, 0.0000 mm): Zone [GND] on In1.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.0000 mm, 0.0000 mm): Zone [GND] on In1.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+    @(0.5000 mm, 0.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(102.2250 mm, 49.0000 mm): Pad 1 [V3P3] of C206 on F.Cu
+    @(105.1375 mm, 51.7250 mm): Pad 1 [V3P3] of U26 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(105.1375 mm, 51.7250 mm): Pad 1 [V3P3] of U26 on F.Cu
+    @(110.8625 mm, 51.7250 mm): Pad 16 [V3P3] of U26 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(110.8625 mm, 51.7250 mm): Pad 16 [V3P3] of U26 on F.Cu
+    @(110.0300 mm, 46.0000 mm): Track [V3P3] on F.Cu, length 5.9400 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(116.3000 mm, 63.9800 mm): Pad 1 [V3P3] of C6 on F.Cu
+    @(108.2500 mm, 66.3300 mm): Pad 6 [V3P3] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(110.8625 mm, 51.7250 mm): Pad 16 [V3P3] of U26 on F.Cu
+    @(116.3000 mm, 63.9800 mm): Pad 1 [V3P3] of C6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(34.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R354 on F.Cu
+    @(18.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R364 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(66.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R334 on F.Cu
+    @(82.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R324 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(98.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R314 on F.Cu
+    @(82.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R324 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(66.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R334 on F.Cu
+    @(50.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R344 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(34.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R354 on F.Cu
+    @(50.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R344 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(98.1250 mm, 101.0000 mm): Pad 2 [V3P3] of R314 on F.Cu
+    @(132.2000 mm, 94.2000 mm): Track [V3P3] on F.Cu, length 0.9000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.9300 mm, 145.3700 mm): Pad 20 [V5_SYS] of U7 on F.Cu
+    @(22.9300 mm, 139.6300 mm): Pad 1 [V5_SYS] of U7 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(70.9300 mm, 145.3700 mm): Pad 20 [V5_SYS] of U6 on F.Cu
+    @(70.9300 mm, 139.6300 mm): Pad 1 [V5_SYS] of U6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(14.3000 mm, 142.5000 mm): Pad 1 [V5_SYS] of C15 on F.Cu
+    @(22.9300 mm, 139.6300 mm): Pad 1 [V5_SYS] of U7 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(62.3000 mm, 142.5000 mm): Pad 1 [V5_SYS] of C14 on F.Cu
+    @(70.9300 mm, 139.6300 mm): Pad 1 [V5_SYS] of U6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(43.2500 mm, 54.5000 mm): Track [V5_SYS] on F.Cu, length 0.5000 mm
+    @(70.7500 mm, 37.2500 mm): Track [V5_SYS] on B.Cu, length 39.0000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(62.3000 mm, 142.5000 mm): Pad 1 [V5_SYS] of C14 on F.Cu
+    @(22.9300 mm, 145.3700 mm): Pad 20 [V5_SYS] of U7 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(22.9300 mm, 139.6300 mm): Pad 1 [V5_SYS] of U7 on F.Cu
+    @(43.2500 mm, 54.5000 mm): Track [V5_SYS] on F.Cu, length 0.5000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(85.4300 mm, 124.7800 mm): Pad 1 [CH1_VOUT] of LED2 on F.Cu
+    @(88.2800 mm, 116.0000 mm): Track [CH1_VOUT] on F.Cu, length 4.5900 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(90.3000 mm, 111.1000 mm): Via [CH1_VOUT] on F.Cu - B.Cu
+    @(97.7000 mm, 112.0000 mm): Pad 1 [CH1_VOUT] of TP111 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(89.8500 mm, 108.0000 mm): Track [CH1_VOUT] on F.Cu, length 6.4300 mm
+    @(94.1125 mm, 101.5000 mm): Pad 9 [CH1_VOUT] of U10 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(88.2800 mm, 120.5900 mm): Track [CH1_VOUT] on F.Cu, length 1.9940 mm
+    @(98.5700 mm, 124.7800 mm): Pad 1 [CH1_VOUT] of LED3 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(98.3600 mm, 136.2400 mm): Pad 1 [CH1_VOUT] of D6 on F.Cu
+    @(98.5700 mm, 124.7800 mm): Pad 1 [CH1_VOUT] of LED3 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(85.4300 mm, 124.7800 mm): Pad 1 [CH1_VOUT] of LED2 on F.Cu
+    @(85.6400 mm, 136.2400 mm): Pad 1 [CH1_VOUT] of D5 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(91.3000 mm, 160.8400 mm): Pad 1 [CH1_VOUT] of C17 on F.Cu
+    @(88.1900 mm, 181.2000 mm): PTH pad 1 [CH1_VOUT] of J3
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(91.3000 mm, 160.8400 mm): Pad 1 [CH1_VOUT] of C17 on F.Cu
+    @(85.6400 mm, 136.2400 mm): Pad 1 [CH1_VOUT] of D5 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(69.4300 mm, 124.7800 mm): Pad 1 [CH2_VOUT] of LED4 on F.Cu
+    @(72.2800 mm, 116.0000 mm): Track [CH2_VOUT] on F.Cu, length 4.5900 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(74.3000 mm, 111.1000 mm): Via [CH2_VOUT] on F.Cu - B.Cu
+    @(81.7000 mm, 112.0000 mm): Pad 1 [CH2_VOUT] of TP121 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(73.8500 mm, 108.0000 mm): Pad 1 [CH2_VOUT] of D52 on F.Cu
+    @(78.1125 mm, 101.5000 mm): Pad 9 [CH2_VOUT] of U11 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(72.2800 mm, 120.5900 mm): Track [CH2_VOUT] on F.Cu, length 1.9940 mm
+    @(82.5700 mm, 124.7800 mm): Pad 1 [CH2_VOUT] of LED5 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(82.3600 mm, 136.2400 mm): Pad 1 [CH2_VOUT] of D10 on F.Cu
+    @(82.5700 mm, 124.7800 mm): Pad 1 [CH2_VOUT] of LED5 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(69.4300 mm, 124.7800 mm): Pad 1 [CH2_VOUT] of LED4 on F.Cu
+    @(69.6400 mm, 136.2400 mm): Pad 1 [CH2_VOUT] of D9 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.3000 mm, 160.8400 mm): Pad 1 [CH2_VOUT] of C19 on F.Cu
+    @(72.1900 mm, 181.2000 mm): PTH pad 1 [CH2_VOUT] of J4
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.3000 mm, 160.8400 mm): Pad 1 [CH2_VOUT] of C19 on F.Cu
+    @(69.6400 mm, 136.2400 mm): Pad 1 [CH2_VOUT] of D9 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(53.4300 mm, 124.7800 mm): Pad 1 [CH3_VOUT] of LED6 on F.Cu
+    @(56.2800 mm, 116.0000 mm): Track [CH3_VOUT] on F.Cu, length 4.5900 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(65.7000 mm, 112.0000 mm): Pad 1 [CH3_VOUT] of TP131 on F.Cu
+    @(58.3000 mm, 111.1000 mm): Via [CH3_VOUT] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(62.1125 mm, 101.5000 mm): Pad 9 [CH3_VOUT] of U12 on F.Cu
+    @(57.8500 mm, 108.0000 mm): Track [CH3_VOUT] on F.Cu, length 6.4300 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(66.5700 mm, 124.7800 mm): Pad 1 [CH3_VOUT] of LED7 on F.Cu
+    @(56.2800 mm, 120.5900 mm): Track [CH3_VOUT] on F.Cu, length 1.9940 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(66.3600 mm, 136.2400 mm): Pad 1 [CH3_VOUT] of D14 on F.Cu
+    @(66.5700 mm, 124.7800 mm): Pad 1 [CH3_VOUT] of LED7 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(53.4300 mm, 124.7800 mm): Pad 1 [CH3_VOUT] of LED6 on F.Cu
+    @(53.6400 mm, 136.2400 mm): Pad 1 [CH3_VOUT] of D13 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(56.1900 mm, 181.2000 mm): PTH pad 1 [CH3_VOUT] of J5
+    @(59.3000 mm, 160.8400 mm): Pad 1 [CH3_VOUT] of C21 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(53.6400 mm, 136.2400 mm): Pad 1 [CH3_VOUT] of D13 on F.Cu
+    @(59.3000 mm, 160.8400 mm): Pad 1 [CH3_VOUT] of C21 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(37.4300 mm, 124.7800 mm): Pad 1 [CH4_VOUT] of LED8 on F.Cu
+    @(40.2800 mm, 116.0000 mm): Track [CH4_VOUT] on F.Cu, length 4.5900 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.7000 mm, 112.0000 mm): Pad 1 [CH4_VOUT] of TP141 on F.Cu
+    @(42.3000 mm, 111.1000 mm): Via [CH4_VOUT] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(46.1125 mm, 101.5000 mm): Pad 9 [CH4_VOUT] of U13 on F.Cu
+    @(41.8500 mm, 108.0000 mm): Track [CH4_VOUT] on F.Cu, length 6.4300 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.5700 mm, 124.7800 mm): Pad 1 [CH4_VOUT] of LED9 on F.Cu
+    @(40.2800 mm, 120.5900 mm): Track [CH4_VOUT] on F.Cu, length 1.9940 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(50.3600 mm, 136.2400 mm): Pad 1 [CH4_VOUT] of D18 on F.Cu
+    @(50.5700 mm, 124.7800 mm): Pad 1 [CH4_VOUT] of LED9 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(37.4300 mm, 124.7800 mm): Pad 1 [CH4_VOUT] of LED8 on F.Cu
+    @(37.6400 mm, 136.2400 mm): Pad 1 [CH4_VOUT] of D17 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(40.1900 mm, 181.2000 mm): PTH pad 1 [CH4_VOUT] of J6
+    @(43.3000 mm, 160.8400 mm): Pad 1 [CH4_VOUT] of C23 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(37.6400 mm, 136.2400 mm): Pad 1 [CH4_VOUT] of D17 on F.Cu
+    @(43.3000 mm, 160.8400 mm): Pad 1 [CH4_VOUT] of C23 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.4300 mm, 124.7800 mm): Pad 1 [CH5_VOUT] of LED10 on F.Cu
+    @(24.2800 mm, 116.0000 mm): Track [CH5_VOUT] on F.Cu, length 4.5900 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(33.7000 mm, 112.0000 mm): Pad 1 [CH5_VOUT] of TP151 on F.Cu
+    @(26.3000 mm, 111.1000 mm): Via [CH5_VOUT] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(30.1125 mm, 101.5000 mm): Pad 9 [CH5_VOUT] of U14 on F.Cu
+    @(25.8500 mm, 108.0000 mm): Track [CH5_VOUT] on F.Cu, length 6.4300 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(34.5700 mm, 124.7800 mm): Pad 1 [CH5_VOUT] of LED11 on F.Cu
+    @(24.2800 mm, 120.5900 mm): Track [CH5_VOUT] on F.Cu, length 1.9940 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(34.3600 mm, 136.2400 mm): Pad 1 [CH5_VOUT] of D22 on F.Cu
+    @(34.5700 mm, 124.7800 mm): Pad 1 [CH5_VOUT] of LED11 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.4300 mm, 124.7800 mm): Pad 1 [CH5_VOUT] of LED10 on F.Cu
+    @(21.6400 mm, 136.2400 mm): Pad 1 [CH5_VOUT] of D21 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(24.1900 mm, 181.2000 mm): PTH pad 1 [CH5_VOUT] of J7
+    @(27.3000 mm, 160.8400 mm): Pad 1 [CH5_VOUT] of C25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(21.6400 mm, 136.2400 mm): Pad 1 [CH5_VOUT] of D21 on F.Cu
+    @(27.3000 mm, 160.8400 mm): Pad 1 [CH5_VOUT] of C25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(5.4300 mm, 124.7800 mm): Pad 1 [CH6_VOUT] of LED12 on F.Cu
+    @(8.2800 mm, 116.0000 mm): Track [CH6_VOUT] on F.Cu, length 4.5900 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.3000 mm, 111.1000 mm): Via [CH6_VOUT] on F.Cu - B.Cu
+    @(17.7000 mm, 112.0000 mm): Pad 1 [CH6_VOUT] of TP161 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(9.8500 mm, 108.0000 mm): Track [CH6_VOUT] on F.Cu, length 6.4300 mm
+    @(14.1125 mm, 101.5000 mm): Pad 9 [CH6_VOUT] of U15 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.2800 mm, 120.5900 mm): Track [CH6_VOUT] on F.Cu, length 1.9940 mm
+    @(18.5700 mm, 124.7800 mm): Pad 1 [CH6_VOUT] of LED13 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(18.3600 mm, 136.2400 mm): Pad 1 [CH6_VOUT] of D26 on F.Cu
+    @(18.5700 mm, 124.7800 mm): Pad 1 [CH6_VOUT] of LED13 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(5.4300 mm, 124.7800 mm): Pad 1 [CH6_VOUT] of LED12 on F.Cu
+    @(5.6400 mm, 136.2400 mm): Pad 1 [CH6_VOUT] of D25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.3000 mm, 160.8400 mm): Pad 1 [CH6_VOUT] of C27 on F.Cu
+    @(8.1900 mm, 181.2000 mm): PTH pad 1 [CH6_VOUT] of J8
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.3000 mm, 160.8400 mm): Pad 1 [CH6_VOUT] of C27 on F.Cu
+    @(5.6400 mm, 136.2400 mm): Pad 1 [CH6_VOUT] of D25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(78.2500 mm, 48.0000 mm): Pad 1 [V24_LOGIC] of R66 on F.Cu
+    @(72.8800 mm, 32.5000 mm): Track [V24_LOGIC] on F.Cu, length 4.7500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(124.1500 mm, 56.7300 mm): Track [V24_LOGIC] on F.Cu, length 0.1020 mm
+    @(91.7000 mm, 30.0000 mm): Track [V24_LOGIC] on F.Cu, length 2.8500 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(109.7500 mm, 66.3300 mm): Pad 9 [V24_BUS] of U1 on F.Cu
+    @(109.2500 mm, 66.3300 mm): Pad 8 [V24_BUS] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(106.3000 mm, 66.5200 mm): Pad 1 [V24_BUS] of C46 on F.Cu
+    @(109.2500 mm, 66.3300 mm): Pad 8 [V24_BUS] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(106.3000 mm, 66.5200 mm): Pad 1 [V24_BUS] of C46 on F.Cu
+    @(15.4000 mm, 71.0000 mm): Track [V24_BUS] on F.Cu, length 91.5300 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.6400 mm, 130.1000 mm): Pad 1 [CH2_WW_D] of D12 on F.Cu
+    @(76.7300 mm, 124.7800 mm): Pad 2 [CH2_WW_D] of R27 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(77.6400 mm, 136.2400 mm): Pad 2 [CH2_WW_D] of D10 on F.Cu
+    @(77.6400 mm, 130.1000 mm): Pad 1 [CH2_WW_D] of D12 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(80.0000 mm, 171.5500 mm): Pad 2 [CH2_WW_D] of Q10 on F.Cu
+    @(77.6400 mm, 136.2400 mm): Pad 2 [CH2_WW_D] of D10 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(75.2700 mm, 124.7800 mm): Pad 2 [CH2_CW_D] of R26 on F.Cu
+    @(74.3600 mm, 130.1000 mm): Pad 1 [CH2_CW_D] of D11 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(74.3600 mm, 130.1000 mm): Pad 1 [CH2_CW_D] of D11 on F.Cu
+    @(74.3600 mm, 136.2400 mm): Pad 2 [CH2_CW_D] of D9 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(72.0000 mm, 171.5500 mm): Pad 2 [CH2_CW_D] of Q9 on F.Cu
+    @(74.3600 mm, 136.2400 mm): Pad 2 [CH2_CW_D] of D9 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(59.2700 mm, 124.7800 mm): Pad 2 [CH3_CW_D] of R32 on F.Cu
+    @(58.3600 mm, 130.1000 mm): Pad 1 [CH3_CW_D] of D15 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(58.3600 mm, 130.1000 mm): Pad 1 [CH3_CW_D] of D15 on F.Cu
+    @(58.3600 mm, 136.2400 mm): Pad 2 [CH3_CW_D] of D13 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(56.0000 mm, 171.5500 mm): Pad 2 [CH3_CW_D] of Q11 on F.Cu
+    @(58.3600 mm, 136.2400 mm): Pad 2 [CH3_CW_D] of D13 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(61.6400 mm, 130.1000 mm): Pad 1 [CH3_WW_D] of D16 on F.Cu
+    @(60.7300 mm, 124.7800 mm): Pad 2 [CH3_WW_D] of R33 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(61.6400 mm, 136.2400 mm): Pad 2 [CH3_WW_D] of D14 on F.Cu
+    @(61.6400 mm, 130.1000 mm): Pad 1 [CH3_WW_D] of D16 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(64.0000 mm, 171.5500 mm): Pad 2 [CH3_WW_D] of Q12 on F.Cu
+    @(61.6400 mm, 136.2400 mm): Pad 2 [CH3_WW_D] of D14 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(43.2700 mm, 124.7800 mm): Pad 2 [CH4_CW_D] of R38 on F.Cu
+    @(42.3600 mm, 130.1000 mm): Pad 1 [CH4_CW_D] of D19 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(42.3600 mm, 130.1000 mm): Pad 1 [CH4_CW_D] of D19 on F.Cu
+    @(42.3600 mm, 136.2400 mm): Pad 2 [CH4_CW_D] of D17 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(40.0000 mm, 171.5500 mm): Pad 2 [CH4_CW_D] of Q13 on F.Cu
+    @(42.3600 mm, 136.2400 mm): Pad 2 [CH4_CW_D] of D17 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(45.6400 mm, 130.1000 mm): Pad 1 [CH4_WW_D] of D20 on F.Cu
+    @(44.7300 mm, 124.7800 mm): Pad 2 [CH4_WW_D] of R39 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(45.6400 mm, 136.2400 mm): Pad 2 [CH4_WW_D] of D18 on F.Cu
+    @(45.6400 mm, 130.1000 mm): Pad 1 [CH4_WW_D] of D20 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(48.0000 mm, 171.5500 mm): Pad 2 [CH4_WW_D] of Q14 on F.Cu
+    @(45.6400 mm, 136.2400 mm): Pad 2 [CH4_WW_D] of D18 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(27.2700 mm, 124.7800 mm): Pad 2 [CH5_CW_D] of R44 on F.Cu
+    @(26.3600 mm, 130.1000 mm): Pad 1 [CH5_CW_D] of D23 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(26.3600 mm, 130.1000 mm): Pad 1 [CH5_CW_D] of D23 on F.Cu
+    @(26.3600 mm, 136.2400 mm): Pad 2 [CH5_CW_D] of D21 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(24.0000 mm, 171.5500 mm): Pad 2 [CH5_CW_D] of Q15 on F.Cu
+    @(26.3600 mm, 136.2400 mm): Pad 2 [CH5_CW_D] of D21 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.6400 mm, 130.1000 mm): Pad 1 [CH5_WW_D] of D24 on F.Cu
+    @(28.7300 mm, 124.7800 mm): Pad 2 [CH5_WW_D] of R45 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(29.6400 mm, 136.2400 mm): Pad 2 [CH5_WW_D] of D22 on F.Cu
+    @(29.6400 mm, 130.1000 mm): Pad 1 [CH5_WW_D] of D24 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(32.0000 mm, 171.5500 mm): Pad 2 [CH5_WW_D] of Q16 on F.Cu
+    @(29.6400 mm, 136.2400 mm): Pad 2 [CH5_WW_D] of D22 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(11.2700 mm, 124.7800 mm): Pad 2 [CH6_CW_D] of R50 on F.Cu
+    @(10.3600 mm, 130.1000 mm): Pad 1 [CH6_CW_D] of D27 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.3600 mm, 130.1000 mm): Pad 1 [CH6_CW_D] of D27 on F.Cu
+    @(10.3600 mm, 136.2400 mm): Pad 2 [CH6_CW_D] of D25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.0000 mm, 171.5500 mm): Pad 2 [CH6_CW_D] of Q17 on F.Cu
+    @(10.3600 mm, 136.2400 mm): Pad 2 [CH6_CW_D] of D25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.6400 mm, 130.1000 mm): Pad 1 [CH6_WW_D] of D28 on F.Cu
+    @(12.7300 mm, 124.7800 mm): Pad 2 [CH6_WW_D] of R51 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(13.6400 mm, 136.2400 mm): Pad 2 [CH6_WW_D] of D26 on F.Cu
+    @(13.6400 mm, 130.1000 mm): Pad 1 [CH6_WW_D] of D28 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(16.0000 mm, 171.5500 mm): Pad 2 [CH6_WW_D] of Q18 on F.Cu
+    @(13.6400 mm, 136.2400 mm): Pad 2 [CH6_WW_D] of D26 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(91.2700 mm, 124.7800 mm): Pad 2 [CH1_CW_D] of R20 on F.Cu
+    @(90.3600 mm, 130.1000 mm): Pad 1 [CH1_CW_D] of D7 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(90.3600 mm, 130.1000 mm): Pad 1 [CH1_CW_D] of D7 on F.Cu
+    @(90.3600 mm, 136.2400 mm): Pad 2 [CH1_CW_D] of D5 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(88.0000 mm, 171.5500 mm): Pad 2 [CH1_CW_D] of Q7 on F.Cu
+    @(90.3600 mm, 136.2400 mm): Pad 2 [CH1_CW_D] of D5 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(93.6400 mm, 130.1000 mm): Pad 1 [CH1_WW_D] of D8 on F.Cu
+    @(92.7300 mm, 124.7800 mm): Pad 2 [CH1_WW_D] of R21 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(93.6400 mm, 136.2400 mm): Pad 2 [CH1_WW_D] of D6 on F.Cu
+    @(93.6400 mm, 130.1000 mm): Pad 1 [CH1_WW_D] of D8 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(96.0000 mm, 171.5000 mm): Track [CH1_WW_D] on F.Cu, length 0.2500 mm
+    @(101.5000 mm, 156.2400 mm): Pad 1 [CH1_WW_D] of TP6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(93.6400 mm, 136.2400 mm): Pad 2 [CH1_WW_D] of D6 on F.Cu
+    @(101.5000 mm, 156.2400 mm): Pad 1 [CH1_WW_D] of TP6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(110.8625 mm, 52.3750 mm): Pad 15 [I2C_SDA] of U26 on F.Cu
+    @(108.7500 mm, 59.8000 mm): Via [I2C_SDA] on F.Cu - B.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(20.3000 mm, 3.6000 mm): Pad 28 [CH3_WW] of U4 on F.Cu
+    @(67.0200 mm, 139.6300 mm): Pad 7 [CH3_WW] of U6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(17.7600 mm, 3.6000 mm): Pad 30 [CH4_CW] of U4 on F.Cu
+    @(66.3700 mm, 139.6300 mm): Pad 8 [CH4_CW] of U6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(10.1400 mm, 3.6000 mm): Pad 36 [CH5_WW] of U4 on F.Cu
+    @(21.6300 mm, 139.6300 mm): Pad 3 [CH5_WW] of U7 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(8.8700 mm, 3.6000 mm): Pad 37 [CH6_CW] of U4 on F.Cu
+    @(20.9800 mm, 139.6300 mm): Pad 4 [CH6_CW] of U7 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(66.6000 mm, 12.3000 mm): Track [LOAD_ARM] on F.Cu, length 1.9000 mm
+    @(133.5000 mm, 93.7000 mm): Track [LOAD_ARM] on F.Cu, length 0.9000 mm
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(87.5250 mm, 103.0000 mm): Pad 2 [SWITCH1] of R311 on F.Cu
+    @(136.5250 mm, 73.7300 mm): Pad 3 [SWITCH1] of U24 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(71.5250 mm, 103.0000 mm): Pad 2 [SWITCH2] of R321 on F.Cu
+    @(136.5250 mm, 77.5400 mm): Pad 6 [SWITCH2] of U24 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(55.5250 mm, 103.0000 mm): Pad 2 [SWITCH3] of R331 on F.Cu
+    @(141.4750 mm, 78.8100 mm): Pad 8 [SWITCH3] of U24 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(39.5250 mm, 103.0000 mm): Pad 2 [SWITCH4] of R341 on F.Cu
+    @(148.5250 mm, 73.7300 mm): Pad 3 [SWITCH4] of U25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(23.5250 mm, 103.0000 mm): Pad 2 [SWITCH5] of R351 on F.Cu
+    @(148.5250 mm, 77.5400 mm): Pad 6 [SWITCH5] of U25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(7.5250 mm, 103.0000 mm): Pad 2 [SWITCH6] of R361 on F.Cu
+    @(153.4750 mm, 78.8100 mm): Pad 8 [SWITCH6] of U25 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(95.4700 mm, 102.0000 mm): Track [CH1_PG] on F.Cu, length 1.4142 mm
+    @(97.7000 mm, 109.0000 mm): Pad 1 [CH1_PG] of TP113 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(64.4750 mm, 101.0000 mm): Pad 1 [CH3_PG] of R334 on F.Cu
+    @(105.1375 mm, 54.9750 mm): Pad 6 [CH3_PG] of U26 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(46.1100 mm, 102.0000 mm): Track [CH4_PG] on F.Cu, length 1.3600 mm
+    @(49.7000 mm, 109.0000 mm): Pad 1 [CH4_PG] of TP143 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(105.1375 mm, 55.6250 mm): Pad 7 [CH4_PG] of U26 on F.Cu
+    @(48.4750 mm, 101.0000 mm): Pad 1 [CH4_PG] of R344 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(31.4700 mm, 102.0000 mm): Track [CH5_PG] on F.Cu, length 1.4142 mm
+    @(33.7000 mm, 109.0000 mm): Pad 1 [CH5_PG] of TP153 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(17.7000 mm, 109.0000 mm): Pad 1 [CH6_PG] of TP163 on F.Cu
+    @(15.4700 mm, 102.0000 mm): Track [CH6_PG] on F.Cu, length 1.4142 mm
+
+** Found 0 Footprint errors **
+
+** End of Report **

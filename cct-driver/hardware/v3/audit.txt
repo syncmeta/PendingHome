@@ -1,4 +1,4 @@
-Unfinished connections 601
+Unfinished connections 150
 CH1_CW_G mm to end resistor, then gate 28.99 8.26
 CH1_WW_G mm to end resistor, then gate 44.34 23.75
 CH2_CW_G mm to end resistor, then gate 25.9 8.26
